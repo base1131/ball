@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>NBA Hoops 1P - RPG Arena (v3.7)</title>
+<title>NBA Hoops 1P - RPG Arena (v3.9 · Enhanced)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none}
 body{overflow:hidden;background:#05070c;font-family:'Inter',system-ui,-apple-system,sans-serif;color:#fff}
@@ -37,7 +37,8 @@ canvas{display:block;width:100%;height:100%}
 #controls kbd{display:inline-block;min-width:18px;text-align:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:5px;padding:1px 4px;font-size:10px;color:#f8fafc;font-weight:700}
 #possess{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);font-size:12px;font-weight:800;color:#94a3b8;text-shadow:0 2px 6px #000}
 #possess.you{color:#ff9f5a}#possess.cpu{color:#38bdf8}
-#shield-tag{position:fixed;left:50%;top:68px;transform:translateX(-50%);padding:4px 12px;border-radius:99px;background:rgba(14,116,144,.88);border:1px solid #7dd3fc;color:#e0f2fe;font-size:11px;font-weight:900;display:none;pointer-events:none;z-index:14;box-shadow:0 0 14px rgba(56,189,248,.45)}
+#shield-tag{position:fixed;left:50%;top:68px;transform:translateX(-50%);padding:4px 13px;border-radius:99px;background:rgba(10,37,64,.72);border:1px solid rgba(125,211,252,.75);color:#bae6fd;font-size:11px;font-weight:900;letter-spacing:.3px;display:none;pointer-events:none;z-index:14;box-shadow:0 0 14px rgba(56,189,248,.32);font-variant-numeric:tabular-nums}
+#shield-tag .sh-rem{color:#7dd3fc;font-weight:900;margin-left:4px}
 #debug-hud{position:fixed;left:14px;top:106px;background:rgba(8,12,22,.78);border:1px solid rgba(148,163,184,.25);border-radius:10px;padding:7px 10px;font-size:10px;line-height:1.45;color:#cbd5e1;pointer-events:none;z-index:12;font-variant-numeric:tabular-nums}
 #rounds{position:fixed;left:50%;top:48px;transform:translateX(-50%);display:flex;gap:8px}
 .r-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.28)}
@@ -136,29 +137,118 @@ canvas{display:block;width:100%;height:100%}
 #ready-cd{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);font-size:74px;font-weight:900;color:#fff;text-shadow:0 0 24px rgba(255,123,41,.95),0 4px 14px #000;opacity:0;pointer-events:none;z-index:15;transition:opacity .15s}
 #ready-cd.show{opacity:1}
 
-/* 경기 중 하단 스킬 바: 궁극기(노랑) / 강탈기(하늘색) / 일반기(하얀색) 분리 */
-#skills{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:12px;align-items:flex-end;pointer-events:none;z-index:12}
-.skill-group{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 7px;border-radius:14px;background:rgba(8,12,22,.72);border:1px solid rgba(255,255,255,.12)}
-.skill-group-label{font-size:8px;font-weight:900;letter-spacing:.6px}
-.skill-group-slots{display:flex;gap:6px;align-items:center}
-.skill-group.normal-grp{border-color:rgba(255,255,255,.45)}
-.skill-group.normal-grp .skill-group-label{color:#ffffff}
-.skill-group.steal-grp{border-color:rgba(56,189,248,.65);background:rgba(14,116,144,.16)}
-.skill-group.steal-grp .skill-group-label{color:#7dd3fc}
-.skill-group.ult-grp{border-color:rgba(250,204,21,.65);background:rgba(250,204,21,.12)}
-.skill-group.ult-grp .skill-group-label{color:#fde047}
+/* 경기 중 하단 스킬 바: 메이플스토리 퀵슬롯 스타일 */
+#skills{
+  position:fixed;left:50%;bottom:14px;transform:translateX(-50%);
+  display:flex;gap:7px;align-items:flex-end;pointer-events:none;z-index:12;
+  padding:7px 10px 6px;border-radius:11px;
+  background:linear-gradient(180deg,rgba(54,62,78,.95) 0%,rgba(28,33,44,.97) 52%,rgba(16,19,27,.99) 100%);
+  border:2px solid #9aa5b4;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -2px 0 rgba(0,0,0,.65),
+    0 0 0 2px #11151d,
+    0 10px 26px rgba(0,0,0,.75);
+}
+#skills::before{
+  content:'QUICK SLOT';position:absolute;top:-9px;left:10px;
+  padding:1px 7px;border-radius:5px;font-size:8px;font-weight:900;letter-spacing:.9px;
+  color:#fde68a;background:linear-gradient(180deg,#475569,#1e293b);
+  border:1px solid rgba(253,224,71,.55);box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+.skill-group{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:3px 4px 2px;border-radius:8px;
+  background:linear-gradient(180deg,rgba(15,20,30,.72),rgba(8,11,18,.88));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.skill-group-label{
+  font-size:8px;font-weight:900;letter-spacing:.3px;line-height:1;
+  text-shadow:0 1px 2px #000;padding:1px 4px;border-radius:4px;
+}
+.skill-group-slots{display:flex;gap:4px;align-items:center}
+.skill-group.normal-grp{border-color:rgba(226,232,240,.45)}
+.skill-group.normal-grp .skill-group-label{color:#f8fafc;background:rgba(100,116,139,.35)}
+.skill-group.steal-grp{border-color:rgba(56,189,248,.6)}
+.skill-group.steal-grp .skill-group-label{color:#bae6fd;background:rgba(2,132,199,.38)}
+.skill-group.ult-grp{border-color:rgba(250,204,21,.68)}
+.skill-group.ult-grp .skill-group-label{color:#fef08a;background:rgba(202,138,4,.36)}
+.skill-group.pass-grp{border-color:rgba(74,222,128,.6)}
+.skill-group.pass-grp .skill-group-label{color:#bbf7d0;background:rgba(22,163,74,.35)}
+.skill-group.bump-grp{border-color:rgba(251,146,60,.65)}
+.skill-group.bump-grp .skill-group-label{color:#fed7aa;background:rgba(234,88,12,.35)}
 
-.skill{width:52px;height:52px;border-radius:12px;position:relative;background:rgba(8,12,22,.88);border:2px solid #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45);overflow:hidden}
-.skill .key{font-size:12px;font-weight:900;color:#f1f5f9;z-index:2}
-.skill .name{font-size:8px;color:#cbd5e1;z-index:2;margin-top:1px;font-weight:700}
-.skill .cd-overlay{position:absolute;inset:0;background:rgba(0,0,0,.64);z-index:3;pointer-events:none;-webkit-mask-image:conic-gradient(#000 var(--cd,0%),transparent 0);mask-image:conic-gradient(#000 var(--cd,0%),transparent 0)}
-.skill .cd-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;z-index:4;text-shadow:0 1px 3px #000;opacity:0;pointer-events:none}
+.skill{
+  width:52px;height:52px;border-radius:8px;position:relative;
+  background:radial-gradient(circle at 35% 22%,rgba(71,85,105,.55),rgba(11,15,24,.96) 72%);
+  border:2px solid #cbd5e1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 -3px 6px rgba(0,0,0,.75),
+    0 2px 6px rgba(0,0,0,.6);
+  overflow:hidden;
+}
+.skill::before{
+  content:'';position:absolute;left:2px;right:2px;top:2px;height:42%;
+  border-radius:5px 5px 14px 14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));
+  pointer-events:none;z-index:2;
+}
+.skill .key{
+  position:absolute;top:2px;left:4px;
+  font-size:10px;font-weight:900;line-height:1.1;color:#fde047;
+  text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;
+  z-index:5;
+}
+.skill .name{
+  font-size:9px;color:#f8fafc;z-index:3;margin-top:10px;font-weight:900;letter-spacing:-.2px;
+  text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.9);
+}
+.skill .cd-overlay{
+  position:absolute;inset:0;background:rgba(2,6,23,.74);z-index:4;pointer-events:none;
+  -webkit-mask-image:conic-gradient(#000 var(--cd,0%),transparent 0);
+  mask-image:conic-gradient(#000 var(--cd,0%),transparent 0);
+}
+.skill .cd-num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;color:#fef08a;z-index:6;
+  text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 8px #000;
+  opacity:0;pointer-events:none;
+}
+.skill.cooling{border-color:#64748b!important;box-shadow:inset 0 0 10px rgba(0,0,0,.85)!important}
 .skill.cooling .cd-num{opacity:1}
-.skill.cat-normal{border-color:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.22)}
-.skill.cat-steal{border-color:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.42)}
-.skill.cat-ultimate{border-color:#facc15;box-shadow:0 0 10px rgba(250,204,21,.45)}
-.skill.locked{opacity:.55;filter:grayscale(.72)}
-.skill.locked::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;background:rgba(2,6,23,.66);border-radius:inherit;z-index:5;pointer-events:none}
+.skill.cat-normal{
+  border-color:#e2e8f0;
+  background:radial-gradient(circle at 35% 22%,rgba(148,163,184,.45),rgba(15,23,42,.96) 75%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 8px rgba(226,232,240,.25);
+}
+.skill.cat-steal{
+  border-color:#38bdf8;
+  background:radial-gradient(circle at 35% 22%,rgba(56,189,248,.52),rgba(8,47,73,.96) 75%);
+  box-shadow:inset 0 1px 0 rgba(186,230,253,.55),0 0 12px rgba(56,189,248,.48);
+}
+.skill.cat-ultimate{
+  border-color:#facc15;
+  background:radial-gradient(circle at 35% 22%,rgba(250,204,21,.55),rgba(113,63,18,.95) 75%);
+  box-shadow:inset 0 1px 0 rgba(254,249,195,.65),0 0 14px rgba(250,204,21,.55);
+}
+.skill.cat-pass{
+  border-color:#4ade80;
+  background:radial-gradient(circle at 35% 22%,rgba(248,113,113,.52),rgba(127,29,29,.96) 75%);
+  box-shadow:inset 0 1px 0 rgba(187,247,208,.5),0 0 12px rgba(74,222,128,.45);
+}
+.skill.cat-bump{
+  border-color:#fb923c;
+  background:radial-gradient(circle at 35% 22%,rgba(251,146,60,.52),rgba(124,45,18,.96) 75%);
+  box-shadow:inset 0 1px 0 rgba(254,215,170,.5),0 0 12px rgba(251,146,60,.45);
+}
+.skill.locked{opacity:.6;filter:grayscale(.78)}
+.skill.locked::after{
+  content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:17px;background:rgba(2,6,23,.72);border-radius:inherit;z-index:7;pointer-events:none;
+}
 
 /* 스킬 상점 카드: 잠김 표시 & 잡다한 태그 숨김 */
 .shop-skill-card{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border-radius:9px;background:rgba(2,6,23,.72);border:1px solid rgba(255,255,255,.12)}
@@ -223,6 +313,30 @@ canvas{display:block;width:100%;height:100%}
 
 .exp-bar-wrap{width:100%;height:6px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-top:5px}
 .exp-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#4ade80);transition:width .2s ease}
+
+.chapter-tabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.chapter-tab{padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(2,6,23,.78);color:#cbd5e1;font-size:13px;font-weight:900;cursor:pointer;transition:all .14s;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.chapter-tab.active{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0f17;border-color:#fde68a;box-shadow:0 0 14px rgba(245,158,11,.28)}
+.chapter-tab small{font-weight:600;opacity:.85;margin-left:4px}
+
+
+.career-chapters{display:flex;flex-direction:column;gap:14px}
+.career-chapter-box{background:rgba(2,6,23,.52);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.career-chapter-box.ch1{border-color:rgba(56,189,248,.35);box-shadow:inset 0 1px 0 rgba(56,189,248,.14)}
+.career-chapter-box.ch2{border-color:rgba(244,63,94,.38);box-shadow:inset 0 1px 0 rgba(244,63,94,.14)}
+.career-chapter-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.career-chapter-title{font-size:14px;font-weight:900;color:#f8fafc}
+.career-chapter-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+
+
+.acc-list-modal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:58vh;overflow-y:auto;padding-right:4px}
+.hover-tip-target{position:relative;cursor:help}
+#stat-hover-tooltip{
+  position:fixed;z-index:80;pointer-events:none;display:none;max-width:290px;
+  background:rgba(9,13,24,.96);border:1px solid rgba(56,189,248,.55);border-radius:10px;
+  padding:8px 11px;font-size:11px;line-height:1.45;color:#e2e8f0;box-shadow:0 12px 28px rgba(0,0,0,.65)
+}
+
 </style>
 </head>
 <body>
@@ -245,26 +359,36 @@ canvas{display:block;width:100%;height:100%}
     </div>
     <div class="panel" style="display:flex;flex-direction:column;gap:6px;min-width:156px;border-color:rgba(56,189,248,.45)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-        <span class="value blue" id="score-cpu" style="margin:0;font-size:26px">0</span>
-        <span class="label" style="color:#7dd3fc">ENEMY</span>
+        <span class="value" id="score-cpu" style="margin:0;font-size:26px;color:#ef4444">0</span>
+        <span class="label" style="color:#fca5a5">ENEMY</span>
       </div>
       <div id="win-dots-cpu" style="display:flex;gap:6px;align-items:center;justify-content:flex-end">
         <span class="r-dot"></span><span class="r-dot"></span><span class="r-dot"></span>
       </div>
     </div>
   </div>
-  <div style="position:fixed;right:14px;top:14px;display:flex;gap:6px;align-items:center;background:rgba(8,12,22,.78);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:5px 10px;font-size:11px;font-weight:800">
-    <span style="color:#38bdf8">LV.<span id="lv-ui">1</span></span>
-    <span style="color:#64748b">·</span>
-    <span style="color:#facc15"><span id="gold-ui">0</span>G</span>
-    <div id="hud-exp-fill" style="display:none"></div><div id="hud-exp-text" style="display:none"></div>
+  <div style="position:fixed;right:14px;top:14px;display:flex;flex-direction:column;gap:4px;background:rgba(8,12,22,.82);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:6px 11px;font-size:11px;font-weight:800;min-width:138px">
+    <div style="display:flex;gap:6px;align-items:center;justify-content:space-between">
+      <span style="color:#38bdf8">LV.<span id="lv-ui">1</span></span>
+      <span style="color:#64748b">·</span>
+      <span style="color:#facc15"><span id="gold-ui">0</span>G</span>
+    </div>
+    <div style="width:100%;height:5px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden">
+      <div id="hud-exp-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#4ade80);transition:width .2s"></div>
+    </div>
+    <div id="hud-exp-text" style="font-size:9px;color:#94a3b8;text-align:right">0 / 120 EXP</div>
     <div id="exp-gain-toast" style="position:fixed;right:14px;top:80px;padding:5px 10px;border-radius:999px;background:rgba(14,116,144,.92);border:1px solid #38bdf8;color:#e0f2fe;font-size:10px;font-weight:900;opacity:0;pointer-events:none;z-index:30;transition:all .2s">EXP 지급</div>
     <div id="minute-pay-toast" style="position:fixed;right:14px;top:52px;padding:5px 10px;border-radius:999px;background:rgba(20,83,45,.92);border:1px solid #4ade80;color:#bbf7d0;font-size:10px;font-weight:900;opacity:0;pointer-events:none;z-index:30">분급 지급</div>
   </div>
   <div id="hud-menu-btn" style="display:none"></div>
   <div id="mode-tag" style="display:none"><span id="round-num">1</span><span id="diff-label"></span></div>
   <div id="rounds" style="display:none"><div class="r-dot" id="r1"></div><div class="r-dot" id="r2"></div><div class="r-dot" id="r3"></div></div>
-  <div id="shield-tag">STEAL SHIELD 2.0s</div>
+  <div id="ch2-hud" style="display:none;position:fixed;left:50%;top:74px;transform:translateX(-50%);background:rgba(15,23,42,.9);border:1px solid rgba(244,63,94,.6);border-radius:12px;padding:6px 14px;gap:14px;align-items:center;z-index:14;box-shadow:0 6px 18px rgba(0,0,0,.45)">
+    <div style="font-size:11px;font-weight:900;color:#fda4af" id="ch2-boss-name">보스</div>
+    <div style="display:flex;gap:5px;align-items:center"><span style="font-size:10px;color:#cbd5e1;font-weight:800">HP</span><span id="ch2-hp-bars" style="display:flex;gap:4px"></span></div>
+    <div style="font-size:11px;font-weight:900;color:#38bdf8">실점 <span id="ch2-concede">0</span> / 20</div>
+  </div>
+  <div id="shield-tag">보호됨 <span class="sh-rem" id="shield-rem">2.0s</span></div>
   <div id="debug-hud" style="display:none">SPD: 1.00x · PICK: 1.95m · SHIELD: 0.0s</div>
   <div id="crosshair"></div>
   <div id="callout">SWISH!</div>
@@ -283,7 +407,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="row"><kbd>R</kbd> 크로스오버</div>
     <div class="row"><kbd>F</kbd> 레그쓰루</div>
     <div class="row"><kbd>E</kbd> 패스 (2v2)</div>
-    <div class="row"><kbd>Q</kbd> 스틸 (3초)</div>
+    <div class="row"><kbd>Q</kbd> 스틸 (2초)</div>
     <div class="row"><kbd>Z</kbd> 덩크 (골대 아래)</div>
     <div class="row"><kbd>V</kbd> 포인터</div>
     <div class="row"><kbd>Tab</kbd> 점수판 · <kbd>Esc</kbd> 메뉴</div>
@@ -311,6 +435,18 @@ canvas{display:block;width:100%;height:100%}
     <span class="skill-group-label">궁극기</span>
     <div class="skill-group-slots">
       <div class="skill cat-ultimate" id="sk-z"><span class="key">Z</span><span class="name">DUNK</span><div class="cd-overlay" id="cd-z"></div><div class="cd-num" id="cdn-z"></div></div>
+    </div>
+  </div>
+  <div class="skill-group pass-grp">
+    <span class="skill-group-label">패스기</span>
+    <div class="skill-group-slots">
+      <div class="skill cat-pass" id="sk-e"><span class="key">E</span><span class="name">PASS</span><div class="cd-overlay" id="cd-e"></div><div class="cd-num" id="cdn-e"></div></div>
+    </div>
+  </div>
+  <div class="skill-group bump-grp">
+    <span class="skill-group-label">돌격기</span>
+    <div class="skill-group-slots">
+      <div class="skill cat-bump" id="sk-x"><span class="key" style="font-size:9px;color:#86efac">CD 5s</span><span class="name">박치기</span><div class="cd-overlay" id="cd-x"></div><div class="cd-num" id="cdn-x"></div></div>
     </div>
   </div>
 </div>
@@ -373,6 +509,7 @@ canvas{display:block;width:100%;height:100%}
         <div class="rpg-pill" style="border-color:rgba(56,189,248,.45);min-width:155px">LV.<span id="current-lv-label" style="color:#38bdf8">1</span> <span id="hub-exp-pct" style="color:#94a3b8;font-size:10px">0%</span> <span id="hub-exp-num" style="color:#7dd3fc;font-size:10px"></span><div class="exp-bar-wrap" style="margin-top:3px;height:5px"><div class="exp-bar-fill" id="hub-exp-fill"></div></div></div>
         <div class="rpg-pill" style="border-color:rgba(250,204,21,.45)">GOLD <span id="hub-gold-label" style="color:#facc15">0</span></div>
         <div class="rpg-pill" style="border-color:rgba(167,139,250,.45)" id="hub-title-badge">칭호: 루키</div>
+        <div class="rpg-pill" style="border-color:rgba(56,189,248,.45);color:#7dd3fc" id="hub-fx-tier-badge">이펙트 T1: 기본</div>
       </div>
     </div>
 
@@ -396,10 +533,14 @@ canvas{display:block;width:100%;height:100%}
           </div>
         </div>
         <div class="rpg-card-top" style="margin-top:2px">
-          <div class="rpg-card-title">커리어 시즌 챌린지 (보스전 9단계)</div>
+          <div class="rpg-card-title">커리어 시즌 챌린지 (1장 9단계 · 2장 괴물 5마리)</div>
           <span class="rpg-tag" id="career-progress-tag">0 / 9 클리어</span>
         </div>
-        <div class="card-grid" id="career-list"></div>
+        <div class="chapter-tabs" style="margin-bottom:4px">
+          <button type="button" class="chapter-tab active" id="btn-open-ch1-modal" data-chapter-modal="1">1장 보스창 <small>(9단계)</small></button>
+          <button type="button" class="chapter-tab" id="btn-open-ch2-modal" data-chapter-modal="2">2장 보스창 <small>(괴물 5마리)</small></button>
+        </div>
+        <div id="career-list" style="display:none"></div>
       </div>
 
       <div class="rpg-pane" id="pane-character">
@@ -439,7 +580,10 @@ canvas{display:block;width:100%;height:100%}
             <div class="maple-inv-box" id="acc-inventory-box">
               <div class="maple-inv-top">
                 <div class="maple-inv-title">장신구 인벤토리</div>
-                <span id="inv-count-label" style="color:#38bdf8;font-size:10px;font-weight:900">0 / 60</span>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <button type="button" id="btn-equip-best" class="inv-tab" style="background:rgba(74,222,128,.18);color:#86efac;border-color:rgba(74,222,128,.45)">최적 장착</button>
+                  <span id="inv-count-label" style="color:#38bdf8;font-size:10px;font-weight:900">0 / 60</span>
+                </div>
               </div>
               <div class="maple-inv-tabs" id="inv-category-tabs">
                 <button class="maple-inv-tab active" data-invcat="hat">모자</button>
@@ -620,46 +764,116 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 
+
+<div id="boss-chapter-modal" class="modal-bg hidden" style="z-index:35">
+  <div class="stat-box" style="max-width:780px;width:94vw;max-height:84vh;display:flex;flex-direction:column;text-align:left">
+    <div class="stat-head" style="margin-bottom:10px">
+      <div>
+        <h2 id="boss-chapter-title" style="font-size:21px;font-weight:900">1장 보스창</h2>
+        <div id="boss-chapter-sub" style="font-size:12px;color:#94a3b8;margin-top:2px">도전할 보스를 선택하세요.</div>
+      </div>
+      <span class="rpg-tag" id="boss-chapter-count">0 / 0</span>
+    </div>
+    <div id="boss-chapter-grid" class="card-grid" style="overflow-y:auto;padding-right:4px;max-height:56vh"></div>
+    <div class="btn-row" style="margin-top:14px;margin-bottom:0">
+      <button type="button" class="btn secondary" id="btn-close-boss-chapter">닫기</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="stat-hover-tooltip"></div>
+
+<div id="gear-part-modal" class="modal-bg hidden" style="z-index:45">
+  <div class="stat-box" style="max-width:820px;width:94vw;max-height:85vh;display:flex;flex-direction:column;text-align:left">
+    <div class="stat-head" style="margin-bottom:10px">
+      <div>
+        <h2 id="gear-part-title" style="font-size:20px;font-weight:900">장신구 리스트</h2>
+        <div id="gear-part-sub" style="font-size:12px;color:#94a3b8;margin-top:2px">가격과 성능을 확인하고 구매/장착하세요.</div>
+      </div>
+      <span class="rpg-tag" id="gear-part-count">0 / 30</span>
+    </div>
+    <div id="gear-part-grid" class="acc-list-modal-grid"></div>
+    <div class="btn-row" style="margin-top:14px;margin-bottom:0">
+      <button type="button" class="btn secondary" id="btn-close-gear-part">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
 const CAREER_STAGES = [
-  { id:1, name:'루키 코트', boss:'신인 가드 J-1', diff:'easy', maxGold:300, title:'루키', desc:'첫 실전 입문. 가벼운 압박 수비.' },
-  { id:2, name:'스트리트 컵', boss:'크로스오버 킹', diff:'normal', maxGold:662, title:'스트리트 볼러', desc:'빠른 방향 전환과 미드레인지 슛.' },
-  { id:3, name:'올스타 쇼케이스', boss:'스나이퍼 에이스', diff:'normal', maxGold:1025, title:'올스타', desc:'외곽 견제와 적극적인 스틸 시도.' },
-  { id:4, name:'챔피언십 Semis', boss:'아이언 락다운', diff:'hard', maxGold:1387, title:'컨텐더', desc:'고속 수비 로테이션과 높은 적중률.' },
-  { id:5, name:'파이널 레전드', boss:'아레나 황제', diff:'hard', maxGold:1750, title:'레전드', desc:'어려움 기준 5단계 보스. 압박 수비 시작.' },
-  { id:6, name:'나이트메어 코트', boss:'고스트 드리블러', diff:'hard', maxGold:2112, title:'나이트메어', desc:'어려움 기준 6단계. 초고속 스틸 & 외곽 3점.' },
-  { id:7, name:'오버드라이브 돔', boss:'팬텀 락다운', diff:'hard', maxGold:2475, title:'오버드라이브', desc:'어려움 기준 7단계. 빈틈없는 수비 & 연속 슛.' },
-  { id:8, name:'아포칼립스 링', boss:'오메가 스나이퍼', diff:'hard', maxGold:2837, title:'아포칼립스', desc:'어려움 기준 8단계. 극한의 견제 & 클러치.' },
-  { id:9, name:'갓모드 아레나', boss:'NBA 신화 황제', diff:'hard', maxGold:3199, title:'갓모드', desc:'최종 9레벨 보스. 골드 3199 보상만큼 극악 난이도.' },
+  // 1장: 기존 보스 9단계 (이름에 맞는 외형 적용)
+  { id:1, chapter:1, name:'루키 코트', boss:'신인 가드 J-1', diff:'easy', maxGold:300, title:'루키', desc:'첫 실전 입문. 가벼운 압박 수비.', visual:{ jersey:0x2563eb, shorts:0xf8fafc, num:'1', skin:0xd19a66, scale:[0.96,0.96,0.96], band:0x38bdf8, accent:0x93c5fd, style:'rookie' } },
+  { id:2, chapter:1, name:'스트리트 컵', boss:'크로스오버 킹', diff:'normal', maxGold:662, title:'스트리트 볼러', desc:'빠른 방향 전환과 미드레인지 슛.', visual:{ jersey:0xf59e0b, shorts:0x111827, num:'3', skin:0xb87333, scale:[1.0,1.0,1.0], band:0xfef08a, accent:0xfacc15, style:'crown' } },
+  { id:3, chapter:1, name:'올스타 쇼케이스', boss:'스나이퍼 에이스', diff:'normal', maxGold:1025, title:'올스타', desc:'외곽 견제와 적극적인 스틸 시도.', visual:{ jersey:0x0ea5e9, shorts:0x0f172a, num:'30', skin:0xd89f74, scale:[1.0,1.03,1.0], band:0x7dd3fc, accent:0x38bdf8, style:'visor' } },
+  { id:4, chapter:1, name:'챔피언십 Semis', boss:'아이언 락다운', diff:'hard', maxGold:1387, title:'컨텐더', desc:'고속 수비 로테이션과 높은 적중률.', visual:{ jersey:0x64748b, shorts:0x1e293b, num:'23', skin:0x8d5524, scale:[1.12,1.06,1.12], band:0xe2e8f0, accent:0x94a3b8, style:'armor' } },
+  { id:5, chapter:1, name:'파이널 레전드', boss:'아레나 황제', diff:'hard', maxGold:1750, title:'레전드', desc:'어려움 기준 5단계 보스. 압박 수비 시작.', visual:{ jersey:0x7c3aed, shorts:0x1e1b4b, num:'24', skin:0xa96f44, scale:[1.06,1.08,1.06], band:0xfacc15, accent:0xfde047, style:'emperor' } },
+  { id:6, chapter:1, name:'나이트메어 코트', boss:'고스트 드리블러', diff:'hard', maxGold:2112, title:'나이트메어', desc:'어려움 기준 6단계. 초고속 스틸 & 외곽 3점.', visual:{ jersey:0x1e293b, shorts:0x020617, num:'0', skin:0x94a3b8, scale:[0.98,1.04,0.98], band:0xa855f7, accent:0xc084fc, style:'ghost' } },
+  { id:7, chapter:1, name:'오버드라이브 돔', boss:'팬텀 락다운', diff:'hard', maxGold:2475, title:'오버드라이브', desc:'어려움 기준 7단계. 빈틈없는 수비 & 연속 슛.', visual:{ jersey:0x0f766e, shorts:0x042f2e, num:'13', skin:0x7c4a2d, scale:[1.08,1.06,1.08], band:0x2dd4bf, accent:0x5eead4, style:'phantom' } },
+  { id:8, chapter:1, name:'아포칼립스 링', boss:'오메가 스나이퍼', diff:'hard', maxGold:2837, title:'아포칼립스', desc:'어려움 기준 8단계. 극한의 견제 & 클러치.', visual:{ jersey:0xb91c1c, shorts:0x18181b, num:'99', skin:0xc68642, scale:[1.05,1.08,1.05], band:0xf97316, accent:0xfb923c, style:'omega' } },
+  { id:9, chapter:1, name:'갓모드 아레나', boss:'NBA 신화 황제', diff:'hard', maxGold:3199, title:'갓모드', desc:'1장 최종 9레벨 보스. 골드 3199 보상만큼 극악 난이도.', visual:{ jersey:0xfacc15, shorts:0x1c1917, num:'77', skin:0xe2a97e, scale:[1.12,1.14,1.12], band:0xffffff, accent:0xfde047, style:'god' } },
+  // 2장: 신체 변화 괴물 5마리 (HP 3칸, 내 실점 20점 패배)
+  { id:10, chapter:2, name:'변이 구역 I', boss:'신축형 괴물', diff:'hard', maxGold:4200, hpBars:3, concedeLimit:20, title:'변이 추적자', desc:'2장 1번 보스. 팔과 몸이 늘어나며 리치를 넓힌다. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x15803d, shorts:0x052e16, num:'M1', skin:0x4ade80, scale:[0.95,1.22,0.95], band:0x86efac, accent:0x22c55e, style:'elastic' } },
+  { id:11, chapter:2, name:'변이 구역 II', boss:'거대화 골격형', diff:'hard', maxGold:5200, hpBars:3, concedeLimit:20, title:'골격 분쇄자', desc:'2장 2번 보스. 거대해진 어깨와 흉곽으로 정면 충돌 압박. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x475569, shorts:0x0f172a, num:'M2', skin:0xe2e8f0, scale:[1.35,1.25,1.3], band:0xf8fafc, accent:0x94a3b8, style:'titan' } },
+  { id:12, chapter:2, name:'변이 구역 III', boss:'관절 분절형', diff:'hard', maxGold:6400, hpBars:3, concedeLimit:20, title:'분절 해체자', desc:'2장 3번 보스. 분리된 관절과 공중 코어가 각도를 교란한다. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x6d28d9, shorts:0x1e1b4b, num:'M3', skin:0xa78bfa, scale:[1.05,1.15,1.05], band:0xc4b5fd, accent:0x8b5cf6, style:'segmented' } },
+  { id:13, chapter:2, name:'변이 구역 IV', boss:'가시 장갑형', diff:'hard', maxGold:7800, hpBars:3, concedeLimit:20, title:'가시 돌파자', desc:'2장 4번 보스. 온몸에 솟은 가시 장갑으로 근접을 위협한다. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x991b1b, shorts:0x18181b, num:'M4', skin:0xef4444, scale:[1.2,1.18,1.2], band:0xfca5a5, accent:0xf97316, style:'spiked' } },
+  { id:14, chapter:2, name:'변이 구역 V', boss:'융합 변이체', diff:'hard', maxGold:9500, hpBars:3, concedeLimit:20, title:'신체변이 정복자', desc:'2장 최종 보스. 모든 신체 변화가 융합된 최상위 괴물. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x0f172a, shorts:0x020617, num:'M5', skin:0xf43f5e, scale:[1.28,1.3,1.28], band:0xfacc15, accent:0x38bdf8, style:'mutant' } },
 ];
 
 const GEAR_TIERS = [
-  { tier:1, label:'코트 입문', price:120, run:0.012, drib:0.015, sweet:0.014, gold:0.03, stealCd:0.03 },
-  { tier:2, label:'스트리트', price:260, run:0.018, drib:0.022, sweet:0.022, gold:0.05, stealCd:0.06 },
-  { tier:3, label:'루키 시그니처', price:480, run:0.024, drib:0.030, sweet:0.030, gold:0.08, stealCd:0.09 },
-  { tier:4, label:'블랙탑', price:820, run:0.030, drib:0.038, sweet:0.040, gold:0.11, stealCd:0.12 },
-  { tier:5, label:'올스타 에디션', price:1350, run:0.036, drib:0.046, sweet:0.050, gold:0.15, stealCd:0.16 },
-  { tier:6, label:'프랜차이즈', price:2150, run:0.042, drib:0.055, sweet:0.062, gold:0.19, stealCd:0.20 },
-  { tier:7, label:'컨텐더 PE', price:3300, run:0.049, drib:0.064, sweet:0.075, gold:0.24, stealCd:0.24 },
-  { tier:8, label:'챔피언십', price:4900, run:0.056, drib:0.074, sweet:0.088, gold:0.30, stealCd:0.28 },
-  { tier:9, label:'레전드 아카이브', price:7200, run:0.063, drib:0.085, sweet:0.102, gold:0.37, stealCd:0.33 },
-  { tier:10, label:'명예의 전당', price:10500, run:0.070, drib:0.096, sweet:0.116, gold:0.45, stealCd:0.38 },
-  { tier:11, label:'나이트메어 팩', price:14500, run:0.078, drib:0.108, sweet:0.132, gold:0.52, stealCd:0.42 },
-  { tier:12, label:'소버린 코어', price:19500, run:0.086, drib:0.120, sweet:0.148, gold:0.60, stealCd:0.46 },
-  { tier:13, label:'에테르 스파크', price:25500, run:0.094, drib:0.132, sweet:0.165, gold:0.69, stealCd:0.50 },
-  { tier:14, label:'셀레스티얼 림', price:33000, run:0.102, drib:0.145, sweet:0.182, gold:0.79, stealCd:0.55 },
-  { tier:15, label:'오버로드 킹', price:42000, run:0.110, drib:0.160, sweet:0.200, gold:0.90, stealCd:0.60 },
+  { tier:1,  label:'루키 코트',      price:120,    run:0.012, drib:0.015, sweet:0.016, gold:0.04, stealCd:0.04 },
+  { tier:2,  label:'스트리트 핏',    price:280,    run:0.018, drib:0.022, sweet:0.024, gold:0.06, stealCd:0.06 },
+  { tier:3,  label:'하드우드 입문',   price:520,    run:0.024, drib:0.030, sweet:0.032, gold:0.08, stealCd:0.09 },
+  { tier:4,  label:'블랙탑',         price:820,    run:0.030, drib:0.038, sweet:0.040, gold:0.11, stealCd:0.12 },
+  { tier:5,  label:'올스타 에디션',   price:1350,   run:0.036, drib:0.046, sweet:0.050, gold:0.15, stealCd:0.16 },
+  { tier:6,  label:'프랜차이즈',     price:2150,   run:0.042, drib:0.055, sweet:0.062, gold:0.19, stealCd:0.20 },
+  { tier:7,  label:'컨텐더 PE',      price:3300,   run:0.049, drib:0.064, sweet:0.075, gold:0.24, stealCd:0.24 },
+  { tier:8,  label:'챔피언십',       price:4900,   run:0.056, drib:0.074, sweet:0.088, gold:0.30, stealCd:0.28 },
+  { tier:9,  label:'레전드 아카이브', price:7200,   run:0.063, drib:0.085, sweet:0.102, gold:0.37, stealCd:0.33 },
+  { tier:10, label:'명예의 전당',     price:10500,  run:0.070, drib:0.096, sweet:0.116, gold:0.45, stealCd:0.38 },
+  { tier:11, label:'나이트메어 팩',   price:14500,  run:0.078, drib:0.108, sweet:0.132, gold:0.52, stealCd:0.42 },
+  { tier:12, label:'소버린 코어',     price:19500,  run:0.086, drib:0.120, sweet:0.148, gold:0.60, stealCd:0.46 },
+  { tier:13, label:'에테르 스파크',   price:25500,  run:0.094, drib:0.132, sweet:0.165, gold:0.69, stealCd:0.50 },
+  { tier:14, label:'셀레스티얼 림',   price:33000,  run:0.102, drib:0.145, sweet:0.182, gold:0.79, stealCd:0.55 },
+  { tier:15, label:'오버로드 킹',     price:42000,  run:0.110, drib:0.160, sweet:0.200, gold:0.90, stealCd:0.60 },
+  { tier:16, label:'보스 레거시 I',   price:53000,  run:0.118, drib:0.172, sweet:0.222, gold:0.98, stealCd:0.64 },
+  { tier:17, label:'보스 레거시 II',  price:66000,  run:0.126, drib:0.184, sweet:0.244, gold:1.06, stealCd:0.68 },
+  { tier:18, label:'보스 레거시 III', price:81000,  run:0.134, drib:0.196, sweet:0.266, gold:1.14, stealCd:0.72 },
+  { tier:19, label:'심연의 코트',     price:98000,  run:0.142, drib:0.208, sweet:0.288, gold:1.22, stealCd:0.76 },
+  { tier:20, label:'심연의 군주',     price:118000, run:0.150, drib:0.220, sweet:0.312, gold:1.30, stealCd:0.80 },
+  { tier:21, label:'아스트랄 림',     price:142000, run:0.158, drib:0.232, sweet:0.336, gold:1.38, stealCd:0.84 },
+  { tier:22, label:'아스트랄 엠퍼러', price:170000, run:0.166, drib:0.244, sweet:0.360, gold:1.46, stealCd:0.88 },
+  { tier:23, label:'크로노스 코어',   price:202000, run:0.174, drib:0.256, sweet:0.385, gold:1.54, stealCd:0.92 },
+  { tier:24, label:'크로노스 오버런', price:238000, run:0.182, drib:0.268, sweet:0.410, gold:1.62, stealCd:0.96 },
+  { tier:25, label:'네메시스 윙',     price:280000, run:0.190, drib:0.280, sweet:0.436, gold:1.70, stealCd:1.00 },
+  { tier:26, label:'네메시스 가디언', price:328000, run:0.198, drib:0.292, sweet:0.462, gold:1.78, stealCd:1.04 },
+  { tier:27, label:'초월자 아레나',   price:385000, run:0.206, drib:0.304, sweet:0.488, gold:1.86, stealCd:1.08 },
+  { tier:28, label:'초월자 소버린',   price:450000, run:0.214, drib:0.316, sweet:0.515, gold:1.94, stealCd:1.12 },
+  { tier:29, label:'오메가 보스',     price:525000, run:0.222, drib:0.328, sweet:0.542, gold:2.02, stealCd:1.16 },
+  { tier:30, label:'이지스 신화',     price:610000, run:0.230, drib:0.340, sweet:0.570, gold:2.10, stealCd:1.20 },
 ];
 const SLOT_META = {
-  shoes: { label:'신발', names:['코트 러너','캔버스 로우','루키 줌','에어 컷','블랙탑 킥스','플라이 니트','네온 바운스','타이탄 윙','크로노 슈즈','골든 스텝','팬텀 하이탑','소버린 스파이크','에테르 대시','셀레스티얼 윙','오버로드 부츠'] },
-  band:  { label:'헤드밴드', names:['코튼 밴드','스웨트 립','코트 포커스','스나이퍼 밴드','하이퍼 테리','데드아이 링','썬더 웨이브','아크 밴드','임페리얼 밴드','골든 크라운밴드','나이트메어 밴드','소버린 밴드','에테르 밴드','셀레스티얼 밴드','오버로드 크라운'] },
-  jersey:{ label:'저지', names:['연습 저지','트레이닝 탱크','루키 스윙맨','림 어택 저지','아레나 메시','올스타 에디션','파이널 저지','나이트메어 저지','소버린 저지','골든 레전드 저지','에이스 탱크','임페리얼 저지','에테르 저지','셀레스티얼 저지','오버로드 저지'] },
-  hat:   { label:'모자', names:['코트 비니','스냅백 오리지널','트러커 캡','버킷 햇','바이저 프로','드리블 캡','섀도우 베레','챔피언 캡','황제 크라운','헤일로 스냅백','나이트메어 캡','소버린 크라운','에테르 헤일로','셀레스티얼 관','오버로드 헤일로'] },
+  shoes: { label:'신발', names:[
+    '코트 러너','캔버스 로우','루키 줌','에어 컷','블랙탑 킥스','플라이 니트','네온 바운스','타이탄 윙','크로노 슈즈','골든 스텝','팬텀 하이탑','소버린 스파이크','에테르 대시','셀레스티얼 윙','오버로드 부츠',
+    '보스 스텝 I','보스 스텝 II','보스 스텝 III','심연 러너','심연 군주화','아스트랄 킥스','아스트랄 제왕화','크로노스 슈즈','크로노스 질주화','네메시스 윙','네메시스 수호화','초월자 스텝','초월자 군화','오메가 보스화','이지스 신화화'
+  ]},
+  band:  { label:'헤드밴드', names:[
+    '코튼 밴드','스웨트 립','코트 포커스','스나이퍼 밴드','하이퍼 테리','데드아이 링','썬더 웨이브','아크 밴드','임페리얼 밴드','골든 크라운밴드','나이트메어 밴드','소버린 밴드','에테르 밴드','셀레스티얼 밴드','오버로드 크라운',
+    '보스 밴드 I','보스 밴드 II','보스 밴드 III','심연 밴드','심연 왕관밴드','아스트랄 밴드','아스트랄 황제밴드','크로노스 밴드','크로노스 코어밴드','네메시스 밴드','네메시스 방패밴드','초월자 밴드','초월자 왕관','오메가 보스밴드','이지스 신화밴드'
+  ]},
+  jersey:{ label:'저지', names:[
+    '연습 저지','트레이닝 탱크','루키 스윙맨','림 어택 저지','아레나 메시','올스타 에디션','파이널 저지','나이트메어 저지','소버린 저지','골든 레전드 저지','에이스 탱크','임페리얼 저지','에테르 저지','셀레스티얼 저지','오버로드 저지',
+    '보스 저지 I','보스 저지 II','보스 저지 III','심연 저지','심연 군주저지','아스트랄 저지','아스트랄 제왕저지','크로노스 저지','크로노스 오버런저지','네메시스 저지','네메시스 수호저지','초월자 저지','초월자 소버린저지','오메가 보스저지','이지스 신화저지'
+  ]},
+  hat:   { label:'모자', names:[
+    '코트 비니','스냅백 오리지널','트러커 캡','버킷 햇','바이저 프로','드리블 캡','섀도우 베레','챔피언 캡','황제 크라운','헤일로 스냅백','나이트메어 캡','소버린 크라운','에테르 헤일로','셀레스티얼 관','오버로드 헤일로',
+    '보스 캡 I','보스 캡 II','보스 캡 III','심연 비니','심연 군주관','아스트랄 캡','아스트랄 후광','크로노스 캡','크로노스 크라운','네메시스 캡','네메시스 헤일로','초월자 캡','초월자 관','오메가 보스관','이지스 신화관'
+  ]},
 };
 const GEAR_ITEMS = [];
 for(const slot of ['shoes','band','jersey','hat']){
-  for(let i=0;i<15;i++){
+  for(let i=0;i<GEAR_TIERS.length;i++){
     const t = GEAR_TIERS[i];
     GEAR_ITEMS.push({
       id:`${slot}_t${t.tier}`,
@@ -848,6 +1062,9 @@ function updateExpUI(){
   const hubPct = document.getElementById('hub-exp-pct');
   if(hubFill) hubFill.style.width = info.pct.toFixed(1) + '%';
   if(hubPct) hubPct.textContent = info.level >= MAX_LEVEL ? 'MAX' : `${Math.floor(info.pct)}%`;
+  const fxNow = getShotFxTierByLevel(info.level);
+  const fxTagEl = document.getElementById('hub-fx-tier-badge');
+  if(fxTagEl) fxTagEl.textContent = `이펙트 T${fxNow.tier}: ${fxNow.name}`;
   const hubNum = document.getElementById('hub-exp-num');
   if(hubNum) hubNum.textContent = info.level >= MAX_LEVEL ? '' : `(${info.cur}/${info.need})`
 }
@@ -891,11 +1108,12 @@ function saveProgress(){
   }
   saveProfiles(db);
 }
+const MAX_STAT_LV = 100;
 function getStatCost(lv){ return 100 + (lv - 1) * 65; }
 
 function calcSetEffect(){
   const tiers = ['shoes','band','jersey','hat'].map(s=>GEAR_ITEMS.find(g=>g.id===rpg.equipped[s])?.tier||0).filter(Boolean);
-  if(tiers.length < 2) return { count:tiers.length, maxSame:0, tier:0, runMul:0, dribMul:0, sweetAdd:0, goldMul:0, label:'세트 미발동' };
+  if(tiers.length < 2) return { count:tiers.length, maxSame:0, tier:0, stealRangeAdd:0, stealProcChance:0, label:'세트 미발동' };
   const counts = {};
   for(const t of tiers) counts[t] = (counts[t]||0)+1;
   let bestTier = 0, bestCnt = 0;
@@ -903,10 +1121,11 @@ function calcSetEffect(){
     const tn = Number(t);
     if(c > bestCnt || (c === bestCnt && tn > bestTier)){ bestCnt = c; bestTier = tn; }
   }
-  if(bestCnt >= 4) return { count:bestCnt, tier:bestTier, runMul:0.03+bestTier*0.002, dribMul:0.04+bestTier*0.003, sweetAdd:0.04+bestTier*0.004, goldMul:0.18+bestTier*0.03, label:`4세트 T${bestTier} 발동!` };
-  if(bestCnt >= 3) return { count:bestCnt, tier:bestTier, runMul:0.02+bestTier*0.0015, dribMul:0.025+bestTier*0.002, sweetAdd:0.025+bestTier*0.0025, goldMul:0.10+bestTier*0.02, label:`3세트 T${bestTier} 발동!` };
-  if(bestCnt >= 2) return { count:bestCnt, tier:bestTier, runMul:0.01+bestTier*0.001, dribMul:0.012+bestTier*0.0015, sweetAdd:0.012+bestTier*0.0015, goldMul:0.05+bestTier*0.01, label:`2세트 T${bestTier} 발동!` };
-  return { count:bestCnt, tier:bestTier, runMul:0, dribMul:0, sweetAdd:0, goldMul:0, label:'혼합 착용' };
+  const tScale = Math.min(1, bestTier / 30);
+  if(bestCnt >= 4) return { count:4, tier:bestTier, stealRangeAdd:+(1.35 + tScale * 0.85).toFixed(2), stealProcChance:+(0.35 + tScale * 0.25).toFixed(2), label:`4세트 T${bestTier}` };
+  if(bestCnt >= 3) return { count:3, tier:bestTier, stealRangeAdd:+(0.85 + tScale * 0.55).toFixed(2), stealProcChance:+(0.22 + tScale * 0.18).toFixed(2), label:`3세트 T${bestTier}` };
+  if(bestCnt >= 2) return { count:2, tier:bestTier, stealRangeAdd:+(0.45 + tScale * 0.35).toFixed(2), stealProcChance:+(0.12 + tScale * 0.12).toFixed(2), label:`2세트 T${bestTier}` };
+  return { count:bestCnt, tier:bestTier, stealRangeAdd:0, stealProcChance:0, label:'혼합 착용' };
 }
 function getGearBonuses(){
   let runMul=0, dribMul=0, sweetAdd=0, goldMul=0, stealCd=0;
@@ -916,12 +1135,11 @@ function getGearBonuses(){
     if(!item) continue;
     runMul += item.bonus.runMul || 0;
     dribMul += item.bonus.dribMul || 0;
-    sweetAdd += item.bonus.sweetAdd || 0;
+    sweetAdd += (item.bonus.sweetAdd || 0) * 1.35;
     goldMul += item.bonus.goldMul || 0;
     stealCd += item.bonus.stealCd || 0;
   }
   const setFx = calcSetEffect();
-  runMul += setFx.runMul; dribMul += setFx.dribMul; sweetAdd += setFx.sweetAdd; goldMul += setFx.goldMul;
   return { runMul, dribMul, sweetAdd, goldMul, stealCd, setFx };
 }
 
@@ -1014,9 +1232,11 @@ document.getElementById('btn-load-code').addEventListener('click', ()=>{
   const db = loadProfiles();
   if(!db[raw]){ elLoginMsg.textContent = '저장된 기록이 없는 코드입니다. 게스트로 새로 시작하세요.'; return; }
   nickname = String(db[raw].nickname || '게스트');
-  gold = Number(db[raw].gold || 0); exp = Number(db[raw].exp || 0); rpg = normalizeRpg(db[raw].rpg); rpg.exp = exp;
+  gold = Number(db[raw].gold || 0);
+  exp = Number(db[raw].exp || db[raw].rpg?.exp || 0);
   stats = Object.assign({acc:1, run:1, drib:1}, db[raw].stats || {});
   rpg = normalizeRpg(db[raw].rpg);
+  rpg.exp = exp;
   const targetCode = (db[raw].recoveryFor && db[db[raw].recoveryFor]) ? db[raw].recoveryFor : raw;
   enterMenuWithCode(targetCode);
 });
@@ -1181,6 +1401,25 @@ function renderSkillShop(){
   });
 }
 
+function equipBestGear(){
+  let changed = false;
+  for(const slot of ['hat','band','jersey','shoes']){
+    const owned = GEAR_ITEMS.filter(g => g.slot === slot && rpg.ownedGear.includes(g.id));
+    if(!owned.length) continue;
+    owned.sort((a,b) => b.tier - a.tier);
+    if(rpg.equipped[slot] !== owned[0].id){
+      rpg.equipped[slot] = owned[0].id;
+      changed = true;
+    }
+  }
+  if(changed){
+    saveProgress(); refreshStatUI(); renderRpgHub(); sfxRound();
+    const tNow = document.getElementById('maple-equip-toast');
+    if(tNow) tNow.textContent = '보유 최고 티어 장신구 장착 완료!';
+  }
+}
+document.getElementById('btn-equip-best')?.addEventListener('click', equipBestGear);
+
 function renderRpgHub(){
   updateProfileLabels();
   const gb = getGearBonuses();
@@ -1193,52 +1432,86 @@ function renderRpgHub(){
   document.getElementById('slot-jersey').innerHTML = slotJersey ? makeGearArtwork('jersey', slotJersey.tier, 'slot-mini-svg') : '<span style="font-size:10px;color:#64748b">—</span>';
   document.getElementById('slot-hat').innerHTML = slotHat ? makeGearArtwork('hat', slotHat.tier, 'slot-mini-svg') : '<span style="font-size:10px;color:#64748b">—</span>';
   document.getElementById('set-bonus-tag').textContent = gb.setFx.label;
-  document.getElementById('set-bonus-desc').textContent = gb.setFx.goldMul>0
-    ? `세트 추가: 속도 +${Math.round(gb.setFx.runMul*100)}% · 드리블 +${Math.round(gb.setFx.dribMul*100)}% · 스팟 +${(gb.setFx.sweetAdd*100).toFixed(1)}% · 골드 +${Math.round(gb.setFx.goldMul*100)}%`
-    : '같은 라인 장신구를 2/3/4개 맞추면 세트 효과가 발동합니다.';
+  document.getElementById('set-bonus-desc').textContent = (gb.setFx.stealRangeAdd>0 || gb.setFx.stealProcChance>0)
+    ? `세트 효과: 뺏기 사거리 +${gb.setFx.stealRangeAdd.toFixed(2)}m · 추가 스틸 수단 ${Math.round(gb.setFx.stealProcChance*100)}%`
+    : '같은 티어 장신구 2/3/4개 착용 시 뺏기 사거리·스틸 수단 발동';
   const setBadge = document.getElementById('set-effect-hover-badge');
   if(setBadge){
     const fxText = gb.setFx.goldMul>0
       ? `${gb.setFx.label} · 속도 +${Math.round(gb.setFx.runMul*100)}% · 드리블 +${Math.round(gb.setFx.dribMul*100)}% · 스팟 +${(gb.setFx.sweetAdd*100).toFixed(1)}% · 골드 +${Math.round(gb.setFx.goldMul*100)}%`
       : '같은 라인 장신구 2/3/4개 착용 시 세트 효과 발동';
     setBadge.title = fxText;
-    document.getElementById('set-bonus-tag').textContent = gb.setFx.goldMul>0 ? '세트 효과 발동중' : '세트 효과 대기';
+    document.getElementById('set-bonus-tag').textContent = (gb.setFx.stealRangeAdd>0 || gb.setFx.stealProcChance>0) ? '세트 효과 발동중' : '세트 효과 대기';
   }
   renderSkillShop();
   syncHudSkillLocks();
   document.getElementById('char-bonus-summary').textContent =
-    `장비속도 +${Math.round(gb.runMul*100)}% (총최대 1.6x) · 드리블 +${Math.round(gb.dribMul*100)}% · 스팟 +${(gb.sweetAdd*100).toFixed(1)}% · 골드 +${Math.round(gb.goldMul*100)}%`;
+    `장비속도 +${Math.round(gb.runMul*100)}% (총최대 2.1x) · 드리블 +${Math.round(gb.dribMul*100)}% · 스팟 +${(gb.sweetAdd*100).toFixed(1)}% · 골드 +${Math.round(gb.goldMul*100)}%`;
   const mLv = document.getElementById('maple-lv-mini');
   if(mLv) mLv.textContent = 'LV.' + calcLevel(gold);
   drawMapleAvatar(slotShoes, slotBand, slotJersey, slotHat);
 
-  const careerEl = document.getElementById('career-list');
-  document.getElementById('career-progress-tag').textContent = `${rpg.clearedStages.length} / ${CAREER_STAGES.length} 클리어`;
-  careerEl.innerHTML = CAREER_STAGES.map(st=>{
-    const unlocked = st.id === 1 || rpg.clearedStages.includes(st.id - 1);
+  window.__bossModalChapter = window.__bossModalChapter || 1;
+  const ch1Stages = CAREER_STAGES.filter(s => s.chapter === 1);
+  const ch2Stages = CAREER_STAGES.filter(s => s.chapter === 2);
+  const ch1Cleared = ch1Stages.filter(s => rpg.clearedStages.includes(s.id)).length;
+  const ch2Cleared = ch2Stages.filter(s => rpg.clearedStages.includes(s.id)).length;
+  const progTag = document.getElementById('career-progress-tag');
+  if (progTag) progTag.textContent = `1장 ${ch1Cleared}/${ch1Stages.length} · 2장 ${ch2Cleared}/${ch2Stages.length}`;
+
+  const renderStageCard = (st) => {
+    const unlocked = st.id === 1 || rpg.clearedStages.includes(st.id - 1) || rpg.adminMode;
     const cleared = rpg.clearedStages.includes(st.id);
     return `<div class="rpg-card ${cleared?'cleared':''} ${!unlocked?'locked':''}">
       <div class="rpg-card-top">
-        <div class="rpg-card-title">CH.${st.id} ${st.name}</div>
+        <div class="rpg-card-title">${st.chapter===2?`[2장 괴물 ${st.id-9}]`:`[1장 CH.${st.id}]`} ${st.name}</div>
         <span class="rpg-tag">${cleared?'CLEARED':(unlocked?st.diff.toUpperCase():'LOCKED')}</span>
       </div>
       <div class="rpg-card-desc">보스: <b>${st.boss}</b> · ${st.desc}</div>
-      <div class="rpg-card-meta">보상 최대 ${st.maxGold}G · EXP +${Math.round(st.maxGold * 1.4)} · 코트 ${Math.round((1+Math.floor((st.id-1)/3)*0.22)*100)}% · 칭호 [${st.title}]</div>
+      <div class="rpg-card-meta">보상 최대 ${st.maxGold}G · EXP +${Math.round(st.maxGold * 1.4)} · 칭호 [${st.title}]</div>
       <button class="btn ${cleared?'secondary':''}" style="padding:8px 12px;font-size:12px" ${!unlocked?'disabled':''} data-career="${st.id}">${unlocked?(cleared?'재도전':'보스전 출격'):'이전 단계 필요'}</button>
     </div>`;
-  }).join('');
-  careerEl.querySelectorAll('button[data-career]').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      const id = Number(btn.dataset.career);
-      const st = CAREER_STAGES.find(s=>s.id===id);
-      if(!st) return;
-      activeCareerStage = st;
-      applyBossCourtScale(st);
-      is2v2 = false; mateBody.visible = false; ai2Body.visible = false;
-      difficulty = st.diff;
-      startGame();
+  };
+
+  function renderBossChapterModal(chapter){
+    const ch = chapter === 2 ? 2 : 1;
+    window.__bossModalChapter = ch;
+    const modal = document.getElementById('boss-chapter-modal');
+    const titleEl = document.getElementById('boss-chapter-title');
+    const subEl = document.getElementById('boss-chapter-sub');
+    const cntEl = document.getElementById('boss-chapter-count');
+    const gridEl = document.getElementById('boss-chapter-grid');
+    if(!modal || !gridEl) return;
+    const list = ch === 2 ? ch2Stages : ch1Stages;
+    const clrCnt = ch === 2 ? ch2Cleared : ch1Cleared;
+    if(titleEl) titleEl.textContent = ch === 2 ? '2장 보스창 · 신체 변화 괴물' : '1장 보스창 · 아레나 보스';
+    if(subEl) subEl.textContent = ch === 2 ? '보스 HP 3칸 · 내 실점 20점 패배 · 2장 슛 확률(3점 25 / 2점 25 / 레이업·덩크 50)' : '1장 9단계 보스 라인업';
+    if(cntEl) cntEl.textContent = `${clrCnt} / ${list.length} 클리어`;
+    gridEl.innerHTML = list.map(renderStageCard).join('');
+    gridEl.querySelectorAll('button[data-career]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = Number(btn.dataset.career);
+        const st = CAREER_STAGES.find(s=>s.id===id);
+        if(!st) return;
+        modal.classList.add('hidden');
+        activeCareerStage = st;
+        applyBossCourtScale(st);
+        is2v2 = false; mateBody.visible = false; ai2Body.visible = false;
+        difficulty = st.diff;
+        startGame();
+      });
     });
-  });
+    modal.classList.remove('hidden');
+  }
+
+  const btnCh1 = document.getElementById('btn-open-ch1-modal');
+  const btnCh2 = document.getElementById('btn-open-ch2-modal');
+  const btnCloseBoss = document.getElementById('btn-close-boss-chapter');
+  if(btnCh1) btnCh1.onclick = () => renderBossChapterModal(1);
+  if(btnCh2) btnCh2.onclick = () => renderBossChapterModal(2);
+  if(btnCloseBoss) btnCloseBoss.onclick = () => document.getElementById('boss-chapter-modal')?.classList.add('hidden');
+  const openBossModalEl = document.getElementById('boss-chapter-modal');
+  if(openBossModalEl && !openBossModalEl.classList.contains('hidden')) renderBossChapterModal(window.__bossModalChapter);
 
   const gearEl = document.getElementById('gear-shop-list');
   const activeFilter = window.__gearSlotFilter || 'all';
@@ -1777,14 +2050,345 @@ const rim=new THREE.Mesh(new THREE.TorusGeometry(RIM_R,0.026,14,40),new THREE.Me
 const net=new THREE.Mesh(new THREE.CylinderGeometry(RIM_R,0.145,0.5,14,4,true),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:0.85}));net.position.set(0,RIM_Y-0.26,HOOP_Z);scene.add(net);let netShake=0;
 
 const fxParticles=[];
-function spawnScoreFX(){
-  const colors=[0xfacc15,0xff7b29,0x4ade80,0x38bdf8,0xffffff];
-  for(let i=0;i<30;i++){
-    const m=new THREE.Mesh(new THREE.SphereGeometry(0.046,6,6),new THREE.MeshBasicMaterial({color:colors[i%colors.length],transparent:true,opacity:1}));
+const blueSmokeParticles=[];
+let blueSmokeSpawnAcc=0;
+function makeSmokeTex(){
+  const c=document.createElement('canvas');c.width=64;c.height=64;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(32,32,2,32,32,30);
+  g.addColorStop(0,'rgba(186,230,253,0.55)');
+  g.addColorStop(0.45,'rgba(56,189,248,0.28)');
+  g.addColorStop(1,'rgba(14,165,233,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+}
+const smokeTex=makeSmokeTex();
+function spawnBlueSmokeAt(x,y,z,count=2){
+  for(let i=0;i<count;i++){
+    const mat=new THREE.SpriteMaterial({
+      map:smokeTex,
+      color:i%2===0?0x7dd3fc:0x38bdf8,
+      transparent:true,
+      opacity:0.22,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    });
+    const sp=new THREE.Sprite(mat);
+    const ang=Math.random()*Math.PI*2;
+    const rad=0.18+Math.random()*0.42;
+    sp.position.set(x+Math.cos(ang)*rad, y+(Math.random()*0.35), z+Math.sin(ang)*rad);
+    const baseScale=0.55+Math.random()*0.35;
+    sp.scale.set(baseScale,baseScale,1);
+    sp.userData={
+      vx:(Math.random()-0.5)*0.22,
+      vy:0.42+Math.random()*0.38,
+      vz:(Math.random()-0.5)*0.22,
+      life:0.65+Math.random()*0.35,
+      maxLife:1.0,
+      baseScale
+    };
+    sp.userData.maxLife=sp.userData.life;
+    scene.add(sp);
+    blueSmokeParticles.push(sp);
+  }
+}
+
+// ----- 5레벨마다 농구공 잔상 이펙트 (3레벨 단위 진화) -----
+const ballAfterimages = [];
+let ballAfterimageAcc = 0;
+const BALL_AFTERIMAGE_TIERS = [
+  { color: 0xff9f5a, emissive: 0xff6a13, opacity: 0.42, life: 0.24, scale: 1.02, ring: false, sparks: 0 },
+  { color: 0x38bdf8, emissive: 0x0284c7, opacity: 0.48, life: 0.28, scale: 1.06, ring: true,  sparks: 0 },
+  { color: 0xc084fc, emissive: 0x7e22ce, opacity: 0.54, life: 0.32, scale: 1.10, ring: true,  sparks: 2 },
+  { color: 0x4ade80, emissive: 0x15803d, opacity: 0.60, life: 0.36, scale: 1.14, ring: true,  sparks: 3 },
+  { color: 0xf43f5e, emissive: 0xbe123c, opacity: 0.66, life: 0.40, scale: 1.18, ring: true,  sparks: 4 },
+  { color: 0xfacc15, emissive: 0xeab308, opacity: 0.74, life: 0.46, scale: 1.24, ring: true,  sparks: 6 },
+];
+function getBallAfterimageConfig(lv){
+  if(lv < 5) return null;
+  const stage3 = Math.floor(lv / 3);
+  const cfg = BALL_AFTERIMAGE_TIERS[Math.min(BALL_AFTERIMAGE_TIERS.length - 1, Math.max(0, stage3 - 1))];
+  return { lv, stage3, ...cfg };
+}
+function spawnBallAfterimage(cfg){
+  if(!cfg) return;
+  const grp = new THREE.Group();
+  grp.position.copy(ball.position);
+  const ghostMat = new THREE.MeshBasicMaterial({
+    color: cfg.color,
+    transparent: true,
+    opacity: cfg.opacity,
+    wireframe: cfg.stage3 >= 4,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const ghost = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * cfg.scale, 14, 10), ghostMat);
+  grp.add(ghost);
+
+  if(cfg.ring){
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: cfg.emissive,
+      transparent: true,
+      opacity: cfg.opacity * 0.85,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(BALL_R * 1.15, BALL_R * 1.42, 18), ringMat);
+    ring.lookAt(camera.position);
+    grp.add(ring);
+  }
+
+  for(let i=0;i<cfg.sparks;i++){
+    const ang = (i / cfg.sparks) * Math.PI * 2 + performance.now() * 0.01;
+    const spMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const sp = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 0.22, 6, 6), spMat);
+    sp.position.set(Math.cos(ang)*BALL_R*1.5, Math.sin(ang)*BALL_R*0.9, Math.sin(ang)*BALL_R*1.5);
+    grp.add(sp);
+  }
+
+  grp.userData = { life: cfg.life, maxLife: cfg.life, baseScale: 1.0 };
+  scene.add(grp);
+  ballAfterimages.push(grp);
+}
+function updateBallAfterimages(dt){
+  const lv = typeof calcLevel === 'function' ? calcLevel(gold) : 1;
+  const cfg = getBallAfterimageConfig(lv);
+  const moving = ballActive || passActive || (typeof dunkState !== 'undefined' && dunkState.active);
+  if(cfg && moving){
+    ballAfterimageAcc += dt;
+    const interval = Math.max(0.022, 0.055 - cfg.stage3 * 0.005);
+    if(ballAfterimageAcc >= interval){
+      ballAfterimageAcc = 0;
+      spawnBallAfterimage(cfg);
+    }
+  }else{
+    ballAfterimageAcc = 0;
+  }
+
+  for(let i=ballAfterimages.length-1;i>=0;i--){
+    const grp = ballAfterimages[i];
+    const d = grp.userData;
+    d.life -= dt;
+    if(d.life <= 0){
+      scene.remove(grp);
+      grp.traverse(obj=>{
+        if(obj.geometry) obj.geometry.dispose();
+        if(obj.material) obj.material.dispose();
+      });
+      ballAfterimages.splice(i,1);
+      continue;
+    }
+    const p = 1 - (d.life / d.maxLife);
+    const sc = Math.max(0.15, 1 - p * 0.65);
+    grp.scale.set(sc, sc, sc);
+    grp.traverse(obj=>{
+      if(obj.material && obj.material.opacity !== undefined){
+        obj.material.opacity = (1 - p) * 0.65;
+      }
+    });
+  }
+}
+
+function updateBlueSmoke(dt){
+  for(let i=blueSmokeParticles.length-1;i>=0;i--){
+    const sp=blueSmokeParticles[i];
+    const d=sp.userData;
+    d.life-=dt;
+    if(d.life<=0){
+      scene.remove(sp);
+      sp.material.dispose();
+      blueSmokeParticles.splice(i,1);
+      continue;
+    }
+    sp.position.x+=d.vx*dt;
+    sp.position.y+=d.vy*dt;
+    sp.position.z+=d.vz*dt;
+    const p=1-(d.life/d.maxLife);
+    const sc=d.baseScale*(1+p*0.85);
+    sp.scale.set(sc,sc,1);
+    sp.material.opacity=Math.sin(p*Math.PI)*0.20;
+  }
+}
+
+
+// ===== 50레벨 만렙 · 5레벨마다 진화하는 10단계 슛 이펙트 & 잔상(트레일) 시스템 =====
+const SHOT_FX_TIERS = [
+  { tier:1,  minLv:1,  name:'기본',       color:0xffffff, color2:0xe2e8f0, trailMax:8,  trailSize:0.055, trailLife:0.20, sparkCount:0,  ringColor:0xffffff, ringCount:0,  shockwave:false, scoreCount:22, scoreSpeed:2.8, glow:false },
+  { tier:2,  minLv:5,  name:'바람',       color:0x7dd3fc, color2:0xbae6fd, trailMax:12, trailSize:0.072, trailLife:0.26, sparkCount:1,  ringColor:0x7dd3fc, ringCount:1,  shockwave:false, scoreCount:28, scoreSpeed:3.1, glow:false },
+  { tier:3,  minLv:10, name:'전류',       color:0x2dd4bf, color2:0x5eead4, trailMax:15, trailSize:0.082, trailLife:0.30, sparkCount:2,  ringColor:0x2dd4bf, ringCount:1,  shockwave:false, scoreCount:32, scoreSpeed:3.3, glow:true  },
+  { tier:4,  minLv:15, name:'화염',       color:0xf97316, color2:0xfacc15, trailMax:18, trailSize:0.095, trailLife:0.36, sparkCount:3,  ringColor:0xf97316, ringCount:1,  shockwave:false, scoreCount:38, scoreSpeed:3.6, glow:true  },
+  { tier:5,  minLv:20, name:'마그마',     color:0xef4444, color2:0xfb923c, trailMax:22, trailSize:0.108, trailLife:0.42, sparkCount:4,  ringColor:0xef4444, ringCount:2,  shockwave:true,  scoreCount:42, scoreSpeed:3.9, glow:true  },
+  { tier:6,  minLv:25, name:'네온',       color:0xe879f9, color2:0x22d3ee, trailMax:26, trailSize:0.112, trailLife:0.48, sparkCount:4,  ringColor:0xe879f9, ringCount:2,  shockwave:true,  scoreCount:46, scoreSpeed:4.1, glow:true  },
+  { tier:7,  minLv:30, name:'뇌전',       color:0xa855f7, color2:0xfde047, trailMax:30, trailSize:0.118, trailLife:0.54, sparkCount:5,  ringColor:0xa855f7, ringCount:2,  shockwave:true,  scoreCount:52, scoreSpeed:4.4, glow:true  },
+  { tier:8,  minLv:35, name:'골드',       color:0xfacc15, color2:0xffffff, trailMax:34, trailSize:0.124, trailLife:0.60, sparkCount:6,  ringColor:0xfacc15, ringCount:3,  shockwave:true,  scoreCount:58, scoreSpeed:4.7, glow:true  },
+  { tier:9,  minLv:40, name:'오로라',     color:0x38bdf8, color2:0xc084fc, trailMax:38, trailSize:0.130, trailLife:0.68, sparkCount:7,  ringColor:0x4ade80, ringCount:3,  shockwave:true,  scoreCount:64, scoreSpeed:5.0, glow:true  },
+  { tier:10, minLv:50, name:'초월/블랙홀', color:0x0f172a, color2:0xc084fc, trailMax:46, trailSize:0.145, trailLife:0.82, sparkCount:9,  ringColor:0xffffff, ringCount:4,  shockwave:true,  scoreCount:80, scoreSpeed:5.5, glow:true  },
+];
+
+function getShotFxTierByLevel(lv){
+  const clamped = Math.max(1, Math.min(50, Number(lv) || 1));
+  const idx = clamped >= 50 ? 9 : Math.min(8, Math.floor(clamped / 5));
+  return SHOT_FX_TIERS[idx];
+}
+
+function getCurrentShotFxTier(){
+  return getShotFxTierByLevel(calcLevel(gold));
+}
+
+const shotTrailParticles = [];
+let shotTrailSpawnAcc = 0;
+let activeShotFx = SHOT_FX_TIERS[0];
+
+function spawnShotReleaseFX(pos, fx){
+  if(!fx || fx.ringCount <= 0) return;
+  for(let r=0; r<fx.ringCount; r++){
+    const col = r % 2 === 0 ? fx.ringColor : fx.color2;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.14 + r*0.08, 0.22 + r*0.08, 28),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+    );
+    ring.position.set(pos.x, pos.y, pos.z);
+    ring.rotation.x = Math.PI / 2;
+    ring.userData = { life: 0.32 + r*0.08, maxLife: 0.32 + r*0.08, scale: 1 };
+    scene.add(ring);
+    skillTrails.push(ring);
+  }
+  if(fx.tier >= 7){
+    screenShake = Math.max(screenShake, fx.tier >= 10 ? 0.32 : 0.16);
+  }
+}
+
+function spawnShotTrailAt(pos, fx){
+  if(!fx) return;
+  // 기본 잔상 구체 (블랙홀은 암흑 코어 + 보라/백색 외곽)
+  const useAlt = (fx.tier >= 6 && Math.random() < 0.45);
+  const col = useAlt ? fx.color2 : fx.color;
+  const geom = fx.tier === 3
+    ? new THREE.OctahedronGeometry(fx.trailSize * 0.95, 0)
+    : new THREE.SphereGeometry(fx.trailSize, 8, 8);
+  const mat = new THREE.MeshBasicMaterial({
+    color: col,
+    transparent: true,
+    opacity: fx.tier === 1 ? 0.45 : (fx.tier >= 10 ? 0.92 : 0.78),
+    depthWrite: false
+  });
+  const m = new THREE.Mesh(geom, mat);
+  const jitter = fx.tier === 3 ? 0.10 : (fx.tier >= 7 ? 0.07 : 0.025);
+  m.position.set(
+    pos.x + (Math.random() - 0.5) * jitter,
+    pos.y + (Math.random() - 0.5) * jitter,
+    pos.z + (Math.random() - 0.5) * jitter
+  );
+  m.userData = {
+    life: fx.trailLife,
+    maxLife: fx.trailLife,
+    vx: 0, vy: fx.tier >= 4 && fx.tier <= 5 ? 0.35 : 0, vz: 0,
+    isTrail: true,
+    grow: fx.tier >= 10 ? 1.55 : (fx.glow ? 1.25 : 0.85)
+  };
+  scene.add(m);
+  shotTrailParticles.push(m);
+
+  // 블랙홀/오로라 등 상위 티어 추가 외곽 링/스파크
+  if(fx.tier >= 10){
+    const aura = new THREE.Mesh(
+      new THREE.TorusGeometry(fx.trailSize * 1.15, 0.014, 6, 16),
+      new THREE.MeshBasicMaterial({ color: Math.random() < 0.5 ? 0xc084fc : 0xffffff, transparent: true, opacity: 0.72, depthWrite: false })
+    );
+    aura.position.copy(m.position);
+    aura.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, 0);
+    aura.userData = { life: fx.trailLife * 0.75, maxLife: fx.trailLife * 0.75, vx: 0, vy: 0, vz: 0, isTrail: true, grow: 2.1 };
+    scene.add(aura);
+    shotTrailParticles.push(aura);
+  }
+
+  for(let i=0; i<fx.sparkCount; i++){
+    const spCol = i % 2 === 0 ? fx.color2 : fx.color;
+    const sp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.024 + fx.tier * 0.002, 5, 5),
+      new THREE.MeshBasicMaterial({ color: spCol, transparent: true, opacity: 0.9, depthWrite: false })
+    );
+    sp.position.copy(pos);
+    const spd = 0.7 + Math.random() * (0.9 + fx.tier * 0.14);
+    const a = Math.random() * Math.PI * 2;
+    sp.userData = {
+      life: 0.22 + Math.random() * 0.22,
+      maxLife: 0.44,
+      vx: Math.cos(a) * spd,
+      vy: (Math.random() - 0.3) * spd,
+      vz: Math.sin(a) * spd,
+      isTrail: false,
+      grow: 0.6
+    };
+    scene.add(sp);
+    shotTrailParticles.push(sp);
+  }
+
+  // 잔상 개수 제한 (성능 보호)
+  while(shotTrailParticles.length > fx.trailMax * 6){
+    const old = shotTrailParticles.shift();
+    scene.remove(old);
+    old.geometry?.dispose?.();
+    old.material?.dispose?.();
+  }
+}
+
+function updateShotTrailParticles(dt){
+  for(let i=shotTrailParticles.length-1; i>=0; i--){
+    const p = shotTrailParticles[i];
+    const d = p.userData;
+    d.life -= dt;
+    if(d.life <= 0){
+      scene.remove(p);
+      p.geometry?.dispose?.();
+      p.material?.dispose?.();
+      shotTrailParticles.splice(i, 1);
+      continue;
+    }
+    p.position.x += (d.vx || 0) * dt;
+    p.position.y += (d.vy || 0) * dt;
+    p.position.z += (d.vz || 0) * dt;
+    const ratio = d.life / d.maxLife;
+    p.material.opacity = ratio * (d.isTrail ? 0.82 : 0.92);
+    const sc = d.isTrail ? (0.45 + (1 - ratio) * d.grow) : Math.max(0.15, ratio);
+    p.scale.setScalar(sc);
+  }
+}
+
+function spawnScoreFX(fxOverride){
+  const fx = fxOverride || getCurrentShotFxTier();
+  const colors = fx.tier >= 10
+    ? [0x0f172a, 0xc084fc, 0xffffff, 0x38bdf8]
+    : [fx.color, fx.color2, 0xffffff, 0xfacc15, 0x4ade80];
+  const cnt = fx.scoreCount || 30;
+  const spdBase = fx.scoreSpeed || 3.0;
+  for(let i=0;i<cnt;i++){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.042 + fx.tier*0.003,6,6),new THREE.MeshBasicMaterial({color:colors[i%colors.length],transparent:true,opacity:1}));
     m.position.set(0,RIM_Y,HOOP_Z);
-    const ang=Math.random()*Math.PI*2,spd=1.8+Math.random()*3.0;
-    m.userData={vx:Math.cos(ang)*spd,vy:2.2+Math.random()*2.8,vz:Math.sin(ang)*spd,life:0.9+Math.random()*0.45};
+    const ang=Math.random()*Math.PI*2,spd=1.6+Math.random()*spdBase;
+    m.userData={vx:Math.cos(ang)*spd,vy:2.0+Math.random()*3.0,vz:Math.sin(ang)*spd,life:0.85+Math.random()*0.55};
     scene.add(m);fxParticles.push(m);
+  }
+  if(fx.shockwave){
+    const swCnt = fx.tier >= 8 ? 2 : 1;
+    for(let s=0; s<swCnt; s++){
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.25 + s*0.18, 0.42 + s*0.18, 32),
+        new THREE.MeshBasicMaterial({ color: s===0 ? fx.ringColor : fx.color2, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, RIM_Y, HOOP_Z);
+      ring.userData = { life: 0.55 + s*0.12, maxLife: 0.55 + s*0.12, scale: 1 };
+      scene.add(ring);
+      skillTrails.push(ring);
+    }
   }
 }
 
@@ -1859,11 +2463,98 @@ function makePlayer(jerseyCol,shortCol,numText='7',skinCol=0xc68642){
   g.userData={uArmL,uArmR,lArmL,lArmR,hL,hR,torso,uLegL,uLegR,numMesh};
   return g;
 }
-const defBody=makePlayer(0xdc2626,0xffffff,'23',0xb87333);defBody.position.set(1.5,0,-4);scene.add(defBody);
+function clearBossDecor(body){
+  if(!body || !body.userData || !body.userData.bossDecor) return;
+  body.remove(body.userData.bossDecor);
+  body.userData.bossDecor = null;
+}
+function applyBossAppearance(stage){
+  if(!defBody) return;
+  clearBossDecor(defBody);
+  defBody.scale.set(1,1,1);
+  if(!stage || !stage.visual) return;
+  const v = stage.visual;
+  defBody.scale.set(v.scale[0], v.scale[1], v.scale[2]);
+  const decor = new THREE.Group();
+  const accentMat = new THREE.MeshStandardMaterial({ color:v.accent||0xfacc15, emissive:v.accent||0x000000, emissiveIntensity: stage.chapter===2 ? 0.35 : 0.18, roughness:0.25, metalness:0.45 });
+  const bandMat = new THREE.MeshStandardMaterial({ color:v.band||0xffffff, roughness:0.35, metalness:0.2 });
+
+  // 재질 색상 업데이트 (저지/반바지/피부)
+  const ud = defBody.userData;
+  if(ud.torso && ud.torso.children[0]) ud.torso.children[0].material = new THREE.MeshStandardMaterial({ color:v.jersey, roughness:0.36, metalness:0.12 });
+  if(ud.torso && ud.torso.children[1]) ud.torso.children[1].material = new THREE.MeshStandardMaterial({ color:v.jersey, roughness:0.36, metalness:0.12 });
+
+  // 이름/컨셉별 외형 장식
+  if(v.style==='crown' || v.style==='emperor' || v.style==='god'){
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.14, 6), accentMat);
+    crown.position.set(0, 1.98, 0); decor.add(crown);
+    if(v.style==='god'){
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.022, 8, 24), accentMat);
+      halo.rotation.x = Math.PI/2; halo.position.set(0, 2.12, 0); decor.add(halo);
+    }
+  }else if(v.style==='visor' || v.style==='omega'){
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.14), accentMat);
+    visor.position.set(0, 1.80, 0.11); decor.add(visor);
+  }else if(v.style==='armor' || v.style==='titan'){
+    const padL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.24), accentMat);
+    padL.position.set(-0.34, 1.48, 0); decor.add(padL);
+    const padR = padL.clone(); padR.position.x = 0.34; decor.add(padR);
+  }else if(v.style==='ghost' || v.style==='phantom'){
+    const aura = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.03, 8, 28), accentMat);
+    aura.rotation.x = Math.PI/2; aura.position.set(0, 0.15, 0); decor.add(aura);
+  }else if(v.style==='elastic'){
+    const armExtL = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.38, 6, 8), accentMat);
+    armExtL.position.set(-0.44, 1.15, 0.12); armExtL.rotation.z = 0.35; decor.add(armExtL);
+    const armExtR = armExtL.clone(); armExtR.position.x = 0.44; armExtR.rotation.z = -0.35; decor.add(armExtR);
+  }else if(v.style==='segmented'){
+    for(let i=0;i<3;i++){
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), accentMat);
+      const a = (i/3)*Math.PI*2;
+      orb.position.set(Math.cos(a)*0.48, 1.35 + (i%2)*0.18, Math.sin(a)*0.48);
+      decor.add(orb);
+    }
+  }else if(v.style==='spiked'){
+    for(let i=0;i<5;i++){
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 6), accentMat);
+      spike.position.set((i-2)*0.14, 1.56 - Math.abs(i-2)*0.04, -0.18);
+      spike.rotation.x = -0.9;
+      decor.add(spike);
+    }
+  }else if(v.style==='mutant'){
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 8, 30), accentMat);
+    halo.rotation.x = Math.PI/2; halo.position.set(0, 1.25, 0); decor.add(halo);
+    const hornL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.32, 6), bandMat);
+    hornL.position.set(-0.14, 1.98, 0.02); hornL.rotation.z = 0.35; decor.add(hornL);
+    const hornR = hornL.clone(); hornR.position.x = 0.14; hornR.rotation.z = -0.35; decor.add(hornR);
+  }
+  defBody.add(decor);
+  defBody.userData.bossDecor = decor;
+}
+
+function updateCh2Hud(){
+  const hud = document.getElementById('ch2-hud');
+  if(!hud) return;
+  if(activeCareerStage && activeCareerStage.chapter === 2){
+    hud.style.display = 'flex';
+    const nameEl = document.getElementById('ch2-boss-name');
+    const hpEl = document.getElementById('ch2-hp-bars');
+    const conEl = document.getElementById('ch2-concede');
+    if(nameEl) nameEl.textContent = `2장 · ${activeCareerStage.boss}`;
+    if(hpEl){
+      const curHp = Math.max(0, window.__ch2BossHp ?? 3);
+      hpEl.innerHTML = [0,1,2].map(i=>`<span style="display:inline-block;width:22px;height:9px;border-radius:4px;background:${i<curHp?'#ef4444':'rgba(255,255,255,.15)'};border:1px solid rgba(255,255,255,.3)"></span>`).join('');
+    }
+    if(conEl) conEl.textContent = String(window.__ch2Concede ?? 0);
+  }else{
+    hud.style.display = 'none';
+  }
+}
+
+const defBody=makePlayer(0xef4444,0xef4444,'23',0xd89f74);defBody.position.set(1.5,0,-4);scene.add(defBody);
 const mateBody=makePlayer(0x2563eb,0xffffff,'10',0xd19a66);mateBody.position.set(-2.5,0,-3.5);mateBody.visible=false;scene.add(mateBody);
 const passRing=new THREE.Mesh(new THREE.RingGeometry(0.42,0.58,32),new THREE.MeshBasicMaterial({color:0x4ade80,side:THREE.DoubleSide,transparent:true,opacity:0.92}));
 passRing.rotation.x=-Math.PI/2;passRing.position.set(0,0.03,0);passRing.visible=false;mateBody.add(passRing);
-const ai2Body=makePlayer(0xef4444,0xffffff,'15',0x8d5524);ai2Body.position.set(-2.5,0,-5.5);ai2Body.visible=false;scene.add(ai2Body);
+const ai2Body=makePlayer(0xef4444,0xef4444,'15',0xd89f74);ai2Body.position.set(-2.5,0,-5.5);ai2Body.visible=false;scene.add(ai2Body);
 
 const DIFF={
   easy:{name:'쉬움',aiSpeed:3.2,gap:2.5,stealChance:0,stealRange:0,contest:0.35,react:0.8,aggro:0.55,acc:0.25,maxGold:150},
@@ -1874,7 +2565,7 @@ let difficulty='normal', saved1v1Diff='normal', activeCareerStage=null;
 function getBossScale(){
   if(!activeCareerStage) return { lv:0, speedMul:1, gapMul:1, accAdd:0, shotCdMul:1, stealChanceMul:1, goldClear:0 };
   const lv = activeCareerStage.id;
-  const t = Math.max(0, (lv - 1) / 8);
+  const t = Math.max(0, Math.min(1.45, (lv - 1) / 8));
   return {
     lv,
     speedMul: 1 + t * 0.42,
@@ -1887,9 +2578,9 @@ function getBossScale(){
   };
 }
 
-const player={pos:new THREE.Vector3(0,1.65,2.5),vel:new THREE.Vector3(),yaw:0,pitch:0.12,baseSpeed:4.5,sprintMul:1.5,stamina:100,exhausted:false,dribblePhase:0,moveStyle:0,moveTimer:0,jumpY:0,jumpVel:0,jumping:false,dribbleHand:1,moveFromHand:1,moveToHand:1,moveMaxTimer:0,swipe:0,blockTimer:0,pumpTimer:0,cdR:0,cdF:0,cdQ:0,cdZ:0,dunkCooldown:0,stealShield:0};
-const ai={pos:new THREE.Vector3(1.4,0,-4),dribblePhase:0,target:new THREE.Vector3(),shotCooldown:0,stealCooldown:0,stealShield:0,passCooldown:0,lean:0,armReach:0,swipe:0,swipeSide:1,idle:true,targetDist:3.0,decisionT:0,cdMove:0,moveStyle:0,moveTimer:0,moveDir:1,spinAngle:0,runPhase:0,dribbleHand:1};
-const ai2={pos:new THREE.Vector3(-2.5,0,-5.5),dribblePhase:0,shotCooldown:0,stealCooldown:0,stealShield:0,passCooldown:0,cdMove:0,moveStyle:0,moveTimer:0,moveDir:1,spinAngle:0,targetDist:4.2,idle:true,runPhase:0,dribbleHand:1};
+const player={pos:new THREE.Vector3(0,1.65,2.5),vel:new THREE.Vector3(),yaw:0,pitch:0.12,baseSpeed:4.5,sprintMul:1.5,stamina:100,exhausted:false,dribblePhase:0,moveStyle:0,moveTimer:0,jumpY:0,jumpVel:0,jumping:false,dribbleHand:1,moveFromHand:1,moveToHand:1,moveMaxTimer:0,swipe:0,blockTimer:0,pumpTimer:0,cdR:0,cdF:0,cdQ:0,cdZ:0,dunkCooldown:0,stealShield:0,bumpCooldown:0};
+const ai={pos:new THREE.Vector3(1.4,0,-4),dribblePhase:0,target:new THREE.Vector3(),shotCooldown:0,stealCooldown:0,stealShield:0,stunTimer:0,passCooldown:0,lean:0,armReach:0,swipe:0,swipeSide:1,idle:true,targetDist:3.0,decisionT:0,cdMove:0,moveStyle:0,moveTimer:0,moveDir:1,spinAngle:0,runPhase:0,dribbleHand:1};
+const ai2={pos:new THREE.Vector3(-2.5,0,-5.5),dribblePhase:0,shotCooldown:0,stealCooldown:0,stealShield:0,stunTimer:0,passCooldown:0,cdMove:0,moveStyle:0,moveTimer:0,moveDir:1,spinAngle:0,targetDist:4.2,idle:true,runPhase:0,dribbleHand:1};
 const mate={pos:new THREE.Vector3(-2.5,0,-3.5),dribblePhase:0,shotCooldown:0,passCooldown:0,stealCooldown:0,cutTimer:0,driveTimer:0,driveDirX:0,moveStyle:0,moveTimer:0,cdMove:0,soloTimer:0,idle:true,runPhase:0,pendingDecision:false,decisionDelay:0,decision:'attack'};
 
 let is2v2=false, possession='player', keys={}, pointerLocked=false, freePointer=false, playing=false, practiceMode=false, practiceDist='mid', shotClock=18, shotClockAcc=0, shotContest=0, blockCooldown=0;
@@ -1985,24 +2676,17 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Tab')e.preventDefault();
   keys[e.code]=true;
   if(e.code==='KeyV'){freePointer=!freePointer;if(freePointer){if(document.pointerLockElement)document.exitPointerLock();document.body.style.cursor='none';elPointer.style.display='block';elCross.style.opacity='0.3'}else{document.body.style.cursor='none';elPointer.style.display='none';elCross.style.opacity='0.85';if(playing)try{const p=renderer.domElement.requestPointerLock?.();if(p&&p.catch)p.catch(()=>{});}catch(e){}}}
-  if(e.code==='KeyX'&&playing&&!practiceMode&&!checking&&readyTimer<=0){
-    if(possession==='loose'||possession==='ai'||possession==='ai2'){
-      doCheckBall(possession==='player'?'player':'ai');
-    }else{
-      window.__bumpCd=0;
-      const toAi=new THREE.Vector3(ai.pos.x-player.pos.x,0,ai.pos.z-player.pos.z);
-      if(toAi.length()>0.01){toAi.normalize();player.vel.addScaledVector(toAi,7.5);player.swipe=1;sfxJump();showCallout('박치기 돌진!','#ff7b29');}
-    }
-  }
+
   if(e.code==='KeyC'&&playing&&readyTimer<=0){startJump(0.78)}
   if(e.code==='KeyZ'&&playing&&readyTimer<=0){triggerZJumpDunk()}
   if(e.code==='KeyR'&&rpg.ownedSkills?.r!==false&&possession==='player'&&!ballActive&&player.cdR<=0&&readyTimer<=0){const gb=getGearBonuses();const cd=Math.max(0.35,(1-((stats.drib-1)/49)*0.35)*(1-gb.dribMul*0.4));player.moveFromHand=player.dribbleHand;player.dribbleHand*=-1;player.moveToHand=player.dribbleHand;player.moveStyle=1;player.moveTimer=0.38;player.moveMaxTimer=0.38;player.vel.x+=Math.cos(player.yaw)*player.dribbleHand*4.2;player.cdR=cd;matchStats.you.crossovers++;sfxDribble();sfxSqueak();spawnSkillRing(player.pos,0xfacc15);showCallout('CROSSOVER','#facc15')}
   if(e.code==='KeyF'&&rpg.ownedSkills?.f&&possession==='player'&&!ballActive&&player.cdF<=0&&readyTimer<=0){const gb=getGearBonuses();const cd=Math.max(0.35,(1-(stats.drib-1)*0.038)*(1-gb.dribMul*0.4));player.moveFromHand=player.dribbleHand;player.dribbleHand*=-1;player.moveToHand=player.dribbleHand;player.moveStyle=2;player.moveTimer=0.48;player.moveMaxTimer=0.48;player.vel.z-=Math.cos(player.yaw)*3.6;player.cdF=cd;matchStats.you.legThroughs++;sfxDribble();sfxSqueak();spawnSkillRing(player.pos,0xa78bfa);showCallout('LEG THROUGH','#a78bfa')}
   if(e.code==='KeyE'&&playing&&is2v2&&possession==='player'&&!ballActive&&!passActive&&!checking&&readyTimer<=0){
-    if(passReady) startPassMotion('player','mate'); else showCallout('초록 표시 때 E 패스','#4ade80');
+    if(passReady){ startPassMotion('player','mate'); spawnSkillRing(player.pos,0xef4444); }
+    else showCallout('초록 표시 때 E 패스','#fca5a5');
   }
   if((e.code==='KeyQ'||e.key==='q'||e.key==='Q')&&rpg.ownedSkills?.q&&playing&&!ballActive&&player.cdQ<=0&&readyTimer<=0){
-    const gb=getGearBonuses(); player.cdQ=Math.max(1.6, 3.0 + gb.stealCd); spawnSkillRing(player.pos,0xfb7185); trySteal('player');
+    const gb=getGearBonuses(); player.cdQ=2.0; spawnSkillRing(player.pos,0xfb7185); trySteal('player');
   }
   if((e.code==='KeyB'||e.code==='KeyG')&&playing&&readyTimer<=0){tryBlockShot();}
   if(e.code==='Space'&&playing&&!ballActive&&!charging&&shootCooldown<=0&&readyTimer<=0){if(practiceMode)giveBallTo('player');if(possession==='player'){e.preventDefault();charging=true;power=0;powerDir=1;powerBounces=0;elPowerWrap.classList.add('show');elShotType.textContent=getShotType(player.pos).name}}
@@ -2107,19 +2791,27 @@ function giveBallTo(who, fromPass=false, grantShield=false){
 
 function trySteal(by){
   if(passActive||readyTimer>0||checking)return;
+  if((window.__bumpBallLock || 0) > 0){
+    if(by==='player') showCallout('공 락 중! (' + window.__bumpBallLock.toFixed(1) + 's)', '#facc15');
+    return;
+  }
   const cfg=DIFF[difficulty];
   if(by==='player'){
     const targetAi = (is2v2 && possession==='ai2') ? ai2 : (possession==='ai' ? ai : null);
     if(!targetAi){showCallout('STEAL','#fb7185');return}
     if(targetAi.stealShield > 0){showCallout('SHIELDED!','#38bdf8');return}
+    const gbSteal = getGearBonuses();
+    const setRangeAdd = gbSteal.setFx?.stealRangeAdd || 0;
+    const setProcChance = gbSteal.setFx?.stealProcChance || 0;
+    const maxStealRange = 2.45 + setRangeAdd;
     const d=player.pos.distanceTo(new THREE.Vector3(targetAi.pos.x,player.pos.y,targetAi.pos.z));
-    if(d>2.45){showCallout('TOO FAR','#94a3b8');return}
+    if(d>maxStealRange){showCallout('TOO FAR','#94a3b8');return}
     player.swipe=1;
     let chance = d<1.15 ? 0.88 : (d<1.5 ? 0.78 : 0.62);
     if(targetAi.moveStyle>0) chance*=0.42;
-    if(Math.random()<chance){
+    if(Math.random()<chance || (setProcChance > 0 && Math.random() < setProcChance)){
       giveBallTo('player', false, true);
-      matchStats.you.steals++;sfxSteal(); triggerStealFX(true); showCallout('STEAL! 2s 보호','#4ade80');
+      matchStats.you.steals++;sfxSteal(); triggerStealFX(true); showCallout('STEAL! · 보호됨 2.0s','#38bdf8'); spawnBlueSmokeAt(player.pos.x,0.4,player.pos.z,4);
       addQuestProgress('d_steal', 1); addQuestProgress('d_steal2', 1); addQuestProgress('d_lock', 1); addQuestProgress('w_steal', 1); addQuestProgress('w_steal2', 1); addQuestProgress('n_steal', 1); addQuestProgress('n_steal2', 1);
     }else{showCallout('FAILED','#f87171');tone(100,'sawtooth',0.08,0.08)}
   }else{
@@ -2153,7 +2845,14 @@ function shoot(who){
     : (who==='mate' ? new THREE.Vector3(mate.pos.x,1.65,mate.pos.z-0.2) : new THREE.Vector3(ai.pos.x,1.60,ai.pos.z-0.2));
   if(who==='player'){const fwd=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(player.pitch*0.2,player.yaw,0,'YXZ'));startPos.addScaledVector(fwd,0.45)}
   ball.position.copy(startPos);
-  const st=getShotType(who==='player'?player.pos:(who==='mate'?mate.pos:ai.pos));
+  if(who==='player'){ activeShotFx = getCurrentShotFxTier(); spawnShotReleaseFX(startPos, activeShotFx); }
+  else { activeShotFx = SHOT_FX_TIERS[0]; }
+  let st=getShotType(who==='player'?player.pos:(who==='mate'?mate.pos:ai.pos));
+  if(who==='ai' && activeCareerStage && activeCareerStage.chapter===2 && window.__ch2ForcedShotType){
+    const ft = window.__ch2ForcedShotType;
+    st = ft==='THREE' ? {name:'THREE',pts:3} : (ft==='JUMP SHOT' ? {name:'JUMP SHOT',pts:2} : {name:'LAYUP',pts:2});
+    window.__ch2ForcedShotType = null;
+  }
   const g=9.8, dx=-startPos.x, dy=(RIM_Y+0.02)-startPos.y, dz=HOOP_Z-startPos.z, horiz=Math.hypot(dx,dz);
   let t = st.name==='LAYUP' ? 0.38+horiz*0.06 : (st.name==='THREE' ? 0.65+horiz*0.09 : 0.55+horiz*0.085);
   if(who==='player'){
@@ -2303,6 +3002,10 @@ function applyBossCourtScale(stage){
 }
 function startGame(){
   applyBossCourtScale(activeCareerStage);
+  applyBossAppearance(activeCareerStage);
+  window.__ch2BossHp = (activeCareerStage && activeCareerStage.hpBars) ? activeCareerStage.hpBars : 0;
+  window.__ch2Concede = 0;
+  updateCh2Hud();
   initAudio();
   scoreYou=0;scoreCpu=0;roundScoreYou=0;roundScoreCpu=0;resetMatchStats();round=1;roundWinsYou=0;roundWinsCpu=0;matchElapsed=0;shotsMadeYou=0;shotClock=18;shotClockAcc=0;player.stamina=100;player.exhausted=false;
   player.stealShield=0;ai.stealShield=0;ai2.stealShield=0;
@@ -2602,9 +3305,9 @@ function separateEntities(dt){
 
         // 박치기(BUMP/CHARGE) 판정: 스프린트 중이거나 상대와 충돌 속도가 클 때
         const relSpeed = a.isPlayer ? Math.hypot(player.vel.x, player.vel.z) : (b.isPlayer ? Math.hypot(player.vel.x, player.vel.z) : 0);
-        const playerChargingBump = (a.isPlayer || b.isPlayer) && (keys['ShiftLeft']||keys['ShiftRight']) && relSpeed > 5.2 && !ballActive && !checking && readyTimer<=0;
-        if(playerChargingBump && (window.__bumpCd || 0) <= 0){
-          window.__bumpCd = 1.05;
+        const playerChargingBump = (a.isPlayer || b.isPlayer) && !practiceMode && !ballActive && !checking && readyTimer<=0 && (relSpeed > 4.2 || dist < 0.92);
+        if(playerChargingBump && player.bumpCooldown <= 0 && (window.__bumpCd || 0) <= 0){
+          player.bumpCooldown = 5.0; window.__bumpCd = 5.0;
           const targetObj = a.isPlayer ? b : a;
           const dirSign = a.isPlayer ? 1 : -1;
           targetObj.pos.x += nx * dirSign * 1.15;
@@ -2616,14 +3319,15 @@ function separateEntities(dt){
           screenShake = Math.max(screenShake, 0.42);
           sfxSteal();
           spawnSkillRing(targetObj.pos, 0xff7b29);
+          // 박치기 패시브: 1초간 공 서로 못 뺏기 + 당한 대상 0.5초 스턴
+          player.stealShield = Math.max(player.stealShield, 1.0);
+          ai.stealShield = Math.max(ai.stealShield, 1.0);
+          ai2.stealShield = Math.max(ai2.stealShield, 1.0);
+          window.__bumpBallLock = 1.0;
           if(targetObj.id === 'ai' || targetObj.id === 'ai2'){
-            ai.moveStyle = 5; ai.moveTimer = 0.65; ai.stealCooldown = Math.max(ai.stealCooldown, 1.4);
-            if((possession === 'ai' || possession === 'ai2') && ai.stealShield <= 0 && Math.random() < 0.55){
-              giveBallTo('player', false, true);
-              showCallout('박치기 스틸!','#facc15');
-            }else{
-              showCallout('박치기! 밀어냄','#ff7b29');
-            }
+            targetObj.stunTimer = Math.max(targetObj.stunTimer || 0, 0.5);
+            ai.moveStyle = 5; ai.moveTimer = 0.5; ai.stealCooldown = Math.max(ai.stealCooldown, 1.4);
+            showCallout('박치기! 1초 락 · 0.5s 스턴','#fb923c');
           }
         }
       }
@@ -2658,8 +3362,25 @@ function animate(){
     player.stealShield=Math.max(0,player.stealShield-dt);
     ai.stealShield=Math.max(0,ai.stealShield-dt);
     ai2.stealShield=Math.max(0,ai2.stealShield-dt);
-    if(player.stealShield>0){elShieldTag.style.display='block';elShieldTag.textContent=`STEAL SHIELD ${player.stealShield.toFixed(1)}s`}
-    else elShieldTag.style.display='none';
+    if(player.stealShield>0){
+      const remSec=Math.max(0.1,Math.ceil(player.stealShield*10)/10).toFixed(1);
+      elShieldTag.style.display='block';
+      elShieldTag.innerHTML=`보호됨 <span class="sh-rem">${remSec}s</span>`;
+      blueSmokeSpawnAcc+=dt;
+      if(blueSmokeSpawnAcc>=0.16){
+        blueSmokeSpawnAcc=0;
+        spawnBlueSmokeAt(player.pos.x,0.32,player.pos.z,1);
+      }
+    }else{
+      elShieldTag.style.display='none';
+      blueSmokeSpawnAcc=0;
+    }
+    if(ai.stealShield>0 && Math.random()<dt*4.5){
+      spawnBlueSmokeAt(ai.pos.x,0.35,ai.pos.z,1);
+    }
+    if(is2v2 && ai2.stealShield>0 && Math.random()<dt*4.5){
+      spawnBlueSmokeAt(ai2.pos.x,0.35,ai2.pos.z,1);
+    }
 
     blockCooldown=Math.max(0,blockCooldown-dt); player.blockTimer=Math.max(0,player.blockTimer-dt); player.swipe=Math.max(0,player.swipe-dt*2.4);
     if(!practiceMode && readyTimer<=0 && !checking){
@@ -2667,20 +3388,20 @@ function animate(){
         if(shotClock<=0){shotClock=18; if(possession==='player'||possession==='mate')giveBallTo('ai',false,true); else if(possession==='ai'||possession==='ai2')giveBallTo('player',false,true); showCallout('SHOT CLOCK!','#f87171');}
       }
     }
-    ai.stealCooldown=Math.max(0,ai.stealCooldown-dt);ai2.stealCooldown=Math.max(0,ai2.stealCooldown-dt);ai.shotCooldown=Math.max(0,ai.shotCooldown-dt);ai.cdMove=Math.max(0,ai.cdMove-dt);
+    ai.stunTimer=Math.max(0,ai.stunTimer-dt);ai2.stunTimer=Math.max(0,ai2.stunTimer-dt);ai.stealCooldown=Math.max(0,ai.stealCooldown-dt);ai2.stealCooldown=Math.max(0,ai2.stealCooldown-dt);ai.shotCooldown=Math.max(0,ai.shotCooldown-dt);ai.cdMove=Math.max(0,ai.cdMove-dt);
     if(ai.moveTimer>0){ai.moveTimer-=dt;if(ai.moveTimer<=0)ai.moveStyle=0}
-    player.cdR=Math.max(0,player.cdR-dt);player.cdF=Math.max(0,player.cdF-dt);player.cdQ=Math.max(0,player.cdQ-dt);player.cdZ=Math.max(0,player.cdZ-dt);playerPickupCooldown=Math.max(0,playerPickupCooldown-dt);shootCooldown=Math.max(0,shootCooldown-dt);if(pickupLockTimer>0){pickupLockTimer=Math.max(0,pickupLockTimer-dt);if(pickupLockTimer===0)pickupLockOwner=null;}
+    player.cdR=Math.max(0,player.cdR-dt);player.cdF=Math.max(0,player.cdF-dt);player.cdQ=Math.max(0,player.cdQ-dt);player.cdZ=Math.max(0,player.cdZ-dt);player.bumpCooldown=Math.max(0,player.bumpCooldown-dt);window.__bumpCd=Math.max(0,player.bumpCooldown);window.__bumpBallLock=Math.max(0,(window.__bumpBallLock||0)-dt);playerPickupCooldown=Math.max(0,playerPickupCooldown-dt);shootCooldown=Math.max(0,shootCooldown-dt);if(pickupLockTimer>0){pickupLockTimer=Math.max(0,pickupLockTimer-dt);if(pickupLockTimer===0)pickupLockOwner=null;}
     const maxCdRF=Math.max(0.35,(1-((stats.drib-1)/49)*0.35)*(1-gb.dribMul*0.4));
     function updSk(cd,el,ov,num,max){if(cd>0){el.classList.add('cooling');ov.style.setProperty('--cd',(cd/max)*100+'%');num.textContent=cd.toFixed(1)}else{el.classList.remove('cooling');ov.style.setProperty('--cd','0%');num.textContent=''}}
-    updSk(player.cdR,elSkR,elCdR,elCdnR,maxCdRF);updSk(player.cdF,elSkF,elCdF,elCdnF,maxCdRF);updSk(player.cdQ,elSkQ,elCdQ,elCdnQ,3.0);if(elSkZ)updSk(player.cdZ,elSkZ,elCdZ,elCdnZ,7.0);syncHudSkillLocks();
+    updSk(player.cdR,elSkR,elCdR,elCdnR,maxCdRF);updSk(player.cdF,elSkF,elCdF,elCdnF,maxCdRF);updSk(player.cdQ,elSkQ,elCdQ,elCdnQ,2.0);if(elSkZ)updSk(player.cdZ,elSkZ,elCdZ,elCdnZ,7.0);const elSkX=document.getElementById('sk-x'),elCdX=document.getElementById('cd-x'),elCdnX=document.getElementById('cdn-x');if(elSkX&&elCdX&&elCdnX)updSk(player.bumpCooldown,elSkX,elCdX,elCdnX,5.0);syncHudSkillLocks();
     if(player.jumping){player.jumpVel-=18*dt;player.jumpY+=player.jumpVel*dt;if(player.jumpY<=0){player.jumpY=0;player.jumpVel=0;player.jumping=false}}
     const wantsSprint=(keys['ShiftLeft']||keys['ShiftRight']) && keys['KeyW'];
     if(wantsSprint && !player.exhausted){player.stamina=Math.max(0,player.stamina-24*dt); if(player.stamina<=0)player.exhausted=true;}
     else {player.stamina=Math.min(100,player.stamina+18*dt); if(player.stamina>=35)player.exhausted=false;}
     const elSt=document.getElementById('stamina-fill'); if(elSt)elSt.style.width=player.stamina+'%';
     const sprint=wantsSprint && !player.exhausted;
-    const runStatBonus = ((stats.run - 1) / 49) * 0.10;
-    const speedMul = Math.min(1.60, 1 + runStatBonus + gb.runMul);
+    const runStatBonus = ((stats.run - 1) / 99) * 0.35;
+    const speedMul = Math.min(2.10, 1 + runStatBonus + gb.runMul);
     const spd=player.baseSpeed*speedMul*(sprint?player.sprintMul:1);
     elDebugHud.textContent=`SPD: ${speedMul.toFixed(2)}x · PICK: 1.95m (MAG 2.85m) · SHIELD: ${player.stealShield.toFixed(1)}s`;
     const fwd=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),player.yaw);
@@ -2694,7 +3415,7 @@ function animate(){
     if(possession==='player'&&!ballActive&&!passActive){player.dribblePhase+=dt*9.2;dribbleAcc+=dt;if(dribbleAcc>0.36&&wish.lengthSq()>0.1){dribbleAcc=0;sfxDribble()}}
 
     if(!practiceMode && readyTimer<=0){
-      if(possession==='player'&&!checking&&readyTimer<=0){
+      if(possession==='player'&&!checking&&readyTimer<=0&&ai.stunTimer<=0){
         const toH=new THREE.Vector3(-player.pos.x,0,HOOP_Z-player.pos.z).normalize();
         const bs=getBossScale(), effGap=cfg.gap*bs.gapMul, effSpd=cfg.aiSpeed*bs.speedMul;
         const sideSlide = Math.sin(performance.now()*0.0042) * 0.65;
@@ -2702,7 +3423,7 @@ function animate(){
         const defTarget = (is2v2 && possession==='mate') ? mate.pos : ((is2v2 && possession==='ai2') ? ai2.pos : player.pos); const toH2=new THREE.Vector3(-defTarget.x,0,HOOP_Z-defTarget.z).normalize(); const tgt=new THREE.Vector3(defTarget.x+toH2.x*effGap + perp.x*sideSlide,0,defTarget.z+toH2.z*effGap + perp.z*sideSlide);
         const dT=tgt.clone().sub(ai.pos);if(dT.length()>0.1){ai.pos.addScaledVector(dT.normalize(),effSpd*dt*cfg.react);ai.idle=false}else ai.idle=true;
         if(player.stealShield<=0 && player.pos.distanceTo(new THREE.Vector3(ai.pos.x,player.pos.y,ai.pos.z))<cfg.stealRange)trySteal('ai');
-      }else if(possession==='ai'&&readyTimer<=0){
+      }else if(possession==='ai'&&readyTimer<=0&&ai.stunTimer<=0){
         const toH=new THREE.Vector3(-ai.pos.x,0,HOOP_Z-ai.pos.z);const dH=toH.length();
         ai.decisionT-=dt;if(ai.decisionT<=0){ai.decisionT=0.5;triggerAiMove(ai,dH,player.pos.distanceTo(ai.pos))}
         const bsAi=getBossScale();
@@ -2714,8 +3435,27 @@ function animate(){
         ai.dribblePhase+=dt*(9.5*bsAi.speedMul);
         if(ai.shotCooldown<=0&&!charging&&dH<=ai.targetDist+1.1){
           ai.shotCooldown=2.05;
-          if(is2v2 && Math.random()<0.5){ possession='ai2'; ai2.soloTimer=0; ai2.shotCooldown=1.0; updatePossessUI(); showCallout('CPU LINK PASS','#38bdf8'); }
-          else { shoot('ai'); }
+          if(is2v2 && Math.random()<0.5){
+            possession='ai2'; ai2.soloTimer=0; ai2.shotCooldown=1.1; ai2.passCooldown=1.2;
+            matchStats.cpu.passes++; updatePossessUI(); showCallout('CPU PASS (50%)','#38bdf8');
+          }else{
+            if(activeCareerStage && activeCareerStage.chapter===2){
+              const roll = Math.random();
+              if(roll < 0.25){
+                ai.pos.set(ai.pos.x * 0.55 || 1.2, 0, HOOP_Z + 7.6);
+                window.__ch2ForcedShotType = 'THREE';
+              }else if(roll < 0.50){
+                ai.pos.set(ai.pos.x * 0.5 || 0.9, 0, HOOP_Z + 4.8);
+                window.__ch2ForcedShotType = 'JUMP SHOT';
+              }else{
+                ai.pos.set(ai.pos.x * 0.35 || 0.4, 0, HOOP_Z + 1.6);
+                window.__ch2ForcedShotType = 'LAYUP';
+              }
+              clampCourt(ai.pos);
+              defBody.position.set(ai.pos.x, 0, ai.pos.z);
+            }
+            shoot('ai');
+          }
         }
       }else if(possession==='loose'){
         const toB=new THREE.Vector3(ball.position.x-ai.pos.x,0,ball.position.z-ai.pos.z);
@@ -2767,16 +3507,20 @@ function animate(){
           }else if((mate.decision==='pass' || mate.soloTimer>1.5) && mate.passCooldown<=0){
             mate.passCooldown=1.2; mate.soloTimer=0; startPassMotion('mate','player');
           }
-        }else if(possession==='ai2'){
+        }else if(possession==='ai2' && ai2.stunTimer<=0){
           ai2.soloTimer = (ai2.soloTimer || 0) + dt;
           const toH=new THREE.Vector3(-ai2.pos.x,0,HOOP_Z-ai2.pos.z);
           const dH=toH.length();
           if(dH > 3.8) ai2.pos.addScaledVector(toH.normalize(), cfg.aiSpeed*0.98*dt);
           ai2.dribblePhase += dt*9.2;
           if(ai2.shotCooldown<=0 && (ai2.soloTimer>1.6 || dH<4.6)){
-            ai2.shotCooldown=2.0; ai2.soloTimer=0; shoot('ai2');
-          }else if(ai2.soloTimer>1.2 && ai2.passCooldown<=0 && Math.random()<0.5){
-            ai2.passCooldown=1.2; ai2.soloTimer=0; possession='ai'; ai.shotCooldown=1.1; updatePossessUI(); showCallout('CPU LINK PASS','#38bdf8');
+            ai2.shotCooldown=2.05; ai2.soloTimer=0;
+            if(Math.random()<0.5){
+              possession='ai'; ai.soloTimer=0; ai.shotCooldown=1.1; ai.passCooldown=1.2;
+              matchStats.cpu.passes++; updatePossessUI(); showCallout('CPU PASS (50%)','#38bdf8');
+            }else{
+              shoot('ai2');
+            }
           }
         }else if(isTeamOffense){
           // 아군 공격 상황: 팀원(mate)은 연계/오픈 컷인, 상대 수비(ai2)는 공 가진 아군(player 또는 mate)을 따라가서 스틸
@@ -3013,6 +3757,8 @@ function animate(){
     }
   }else if(ballActive){
     const prevY=ball.position.y;ballTimer+=dt;ballVel.y-=9.8*dt;ball.position.addScaledVector(ballVel,dt);ball.rotation.x+=6*dt;
+    shotTrailSpawnAcc+=dt;
+    if(shotTrailSpawnAcc>=0.022){ shotTrailSpawnAcc=0; spawnShotTrailAt(ball.position, activeShotFx || getCurrentShotFxTier()); }
     resolveRimAndBoardCollisions();
     if(ball.position.y>RIM_Y+0.25)passedTop=true;
     if(!scoredThisShot&&passedTop&&prevY>=RIM_Y&&ball.position.y<RIM_Y&&Math.hypot(ball.position.x,ball.position.z-HOOP_Z)<RIM_R*1.05){
@@ -3027,11 +3773,31 @@ function animate(){
         addQuestProgress('w_score', pts); addQuestProgress('w_score2', pts); addQuestProgress('w_score3', pts); addQuestProgress('w_grind', pts);
         addQuestProgress('n_score', pts); addQuestProgress('n_score2', pts); addQuestProgress('n_score3', pts);
         sfxScore();if(isSwish)sfxSwish();showCallout(isSwish?`SWISH +${pts}!`:`+${pts}!`,isSwish?'#facc15':'#4ade80');
+        if(activeCareerStage && activeCareerStage.chapter===2 && !practiceMode){
+          window.__ch2BossHp = Math.max(0, (window.__ch2BossHp ?? 3) - 1);
+          updateCh2Hud();
+          if(window.__ch2BossHp <= 0){
+            showCallout('괴물 처치! 보스 HP 0','#4ade80');
+            roundWinsYou = 2;
+            setTimeout(()=>endRound(), 550);
+            return;
+          }
+        }
         if(!practiceMode)setTimeout(()=>doCheckBall(who),650);
       }else{
         scoreCpu+=pts;roundScoreCpu+=pts;elCpu.textContent=scoreCpu;
         matchStats.cpu.pts+=pts;matchStats.cpu.made++;if(st.name==='LAYUP')matchStats.cpu.layups++;
         sfxBuzzer();showCallout(`CPU +${pts}`,'#38bdf8');
+        if(activeCareerStage && activeCareerStage.chapter===2 && !practiceMode){
+          window.__ch2Concede = (window.__ch2Concede ?? 0) + pts;
+          updateCh2Hud();
+          if(window.__ch2Concede >= (activeCareerStage.concedeLimit || 20)){
+            showCallout('20실점 초과! 패배','#f87171');
+            roundWinsCpu = 2;
+            setTimeout(()=>endRound(), 550);
+            return;
+          }
+        }
         if(!practiceMode)setTimeout(()=>doCheckBall('ai'),650);
       }
     }
@@ -3065,10 +3831,283 @@ function animate(){
     const s=1+p*2.6; tr.scale.set(s,s,1); tr.material.opacity=(1-p)*0.75;
     if(tr.userData.life<=0){scene.remove(tr);skillTrails.splice(i,1)}
   }
+  updateBlueSmoke(dt);
+  updateShotTrailParticles(dt);
+  updateBallAfterimages(dt);
   tickMinutePay(dt);
+  window.__autoSaveAcc = (window.__autoSaveAcc || 0) + dt;
+  if(window.__autoSaveAcc >= 30 && currentCode){ window.__autoSaveAcc = 0; saveProgress(); }
   renderer.render(scene,camera);
 }
+
+(function lockEnemyRedTeam(){
+  const ENEMY_RED = 0xef4444;
+  function tintPlayerRed(body){
+    if(!body || !body.userData) return;
+    const ud = body.userData;
+    const redMat = new THREE.MeshStandardMaterial({color: ENEMY_RED, roughness: 0.36, metalness: 0.1});
+    if(ud.torso){
+      ud.torso.children.forEach(ch=>{
+        if(ch.isMesh && ch.material && !ch.material.map) ch.material = redMat;
+      });
+    }
+    body.traverse(obj=>{
+      if(obj.isMesh && obj.geometry && obj.geometry.type === 'BoxGeometry'){
+        const s = obj.geometry.parameters;
+        if(s && Math.abs((s.width||0) - 0.13) < 0.02 && Math.abs((s.height||0) - 0.09) < 0.02){
+          obj.material = redMat;
+        }
+      }
+    });
+  }
+  tintPlayerRed(defBody);
+  tintPlayerRed(ai2Body);
+})();
+
 animate();
+
+// === Patch: 30렙 파츠 1,000만G / 2장 보스 5만~15만G / 파츠 클릭 리스트 모달 / 스탯 호버 툴팁 ===
+(function applyUserBalanceAndUiPatch(){
+  const CH2_BOSS_GOLD = { 10: 50000, 11: 75000, 12: 100000, 13: 125000, 14: 150000 };
+  if (Array.isArray(CAREER_STAGES)) {
+    for (const st of CAREER_STAGES) {
+      if (st.chapter === 2 && CH2_BOSS_GOLD[st.id]) st.maxGold = CH2_BOSS_GOLD[st.id];
+    }
+  }
+
+  const PRICE_T30 = 10000000;
+  if (Array.isArray(GEAR_TIERS)) {
+    for (const t of GEAR_TIERS) {
+      const ratio = (t.tier - 1) / 29;
+      t.price = t.tier === 30 ? PRICE_T30 : Math.max(150, Math.round(PRICE_T30 * Math.pow(ratio, 2.35)));
+    }
+  }
+  if (Array.isArray(GEAR_ITEMS)) {
+    for (const item of GEAR_ITEMS) {
+      const t = GEAR_TIERS.find(x => x.tier === item.tier);
+      if (t) {
+        item.price = t.price;
+        item.desc = `${t.label} · 속도+${Math.round(t.run*100)}% 드리블+${Math.round(t.drib*100)}% 스팟+${(t.sweet*100).toFixed(1)}%`;
+      }
+    }
+  }
+
+  const STAT_EFFECT_TIPS = {
+    acc: '슛 정확도: 스위트 스팟 폭 확대 및 미스 시 득점 보정. 30렙 파츠 기준 목표 세팅과 시너지.',
+    run: '달리기 속도: 기본 이동/스프린트 속도 증가. 수비 복귀 및 속공 전환에 유리.',
+    drib: '드리블 속도: 크로스오버(R)·레그쓰루(F) 쿨타임 감소 및 방향 전환 가속.'
+  };
+  const elTip = document.getElementById('stat-hover-tooltip');
+  function bindStatHoverTooltips() {
+    const map = [
+      ['lv-acc', STAT_EFFECT_TIPS.acc],
+      ['lv-run', STAT_EFFECT_TIPS.run],
+      ['lv-drib', STAT_EFFECT_TIPS.drib],
+      ['char-bonus-summary', '장착 중인 장신구 4부위 + 세트 효과의 합산 보너스입니다.']
+    ];
+    for (const [id, text] of map) {
+      const el = document.getElementById(id)?.closest('.stat-item') || document.getElementById(id);
+      if (!el || el.dataset.tipBound) continue;
+      el.dataset.tipBound = '1';
+      el.classList.add('hover-tip-target');
+      el.addEventListener('mousemove', e => {
+        if (!elTip) return;
+        elTip.textContent = text;
+        elTip.style.display = 'block';
+        elTip.style.left = Math.min(window.innerWidth - 310, e.clientX + 14) + 'px';
+        elTip.style.top = Math.min(window.innerHeight - 110, e.clientY + 14) + 'px';
+      });
+      el.addEventListener('mouseleave', () => { if (elTip) elTip.style.display = 'none'; });
+    }
+  }
+  bindStatHoverTooltips();
+
+  window.openGearPartModal = function(slot) {
+    const validSlot = SLOT_META[slot] ? slot : 'hat';
+    const modal = document.getElementById('gear-part-modal');
+    const title = document.getElementById('gear-part-title');
+    const sub = document.getElementById('gear-part-sub');
+    const count = document.getElementById('gear-part-count');
+    const grid = document.getElementById('gear-part-grid');
+    if (!modal || !grid) return;
+
+    const list = GEAR_ITEMS.filter(g => g.slot === validSlot);
+    const ownedCnt = list.filter(g => rpg.ownedGear.includes(g.id)).length;
+    title.textContent = `${SLOT_META[validSlot].label} 장신구 리스트`;
+    sub.textContent = `보유 골드: ${gold.toLocaleString()}G · 가격 및 성능 확인`;
+    count.textContent = `${ownedCnt} / ${list.length}`;
+
+    grid.innerHTML = list.map(item => {
+      const owned = rpg.ownedGear.includes(item.id);
+      const eq = rpg.equipped[item.slot] === item.id;
+      const tip = `속도 +${Math.round(item.bonus.runMul*100)}% / 드리블 +${Math.round(item.bonus.dribMul*100)}% / 스팟 +${(item.bonus.sweetAdd*100).toFixed(1)}% / 골드 +${Math.round(item.bonus.goldMul*100)}%`;
+      return `<div class="rpg-card ${eq?'cleared':''}" style="gap:6px;padding:10px" title="${tip}">
+        <div class="gear-art-box">${makeGearArtwork(item.slot, item.tier, 'gear-art-svg')}</div>
+        <div class="gear-card-name">T${item.tier} · ${item.name}</div>
+        <div class="gear-card-stats">
+          속도 <b>+${Math.round(item.bonus.runMul*100)}%</b> · 드리블 <b>+${Math.round(item.bonus.dribMul*100)}%</b><br>
+          스팟 <b>+${(item.bonus.sweetAdd*100).toFixed(1)}%</b> · 골드 <b>+${Math.round(item.bonus.goldMul*100)}%</b>
+        </div>
+        <div class="rpg-card-top" style="justify-content:center">
+          <span class="rpg-card-meta">${owned ? (eq ? '장착 중' : '보유 중') : item.price.toLocaleString() + 'G'}</span>
+        </div>
+        <button type="button" class="btn ${eq?'secondary':(owned?'blue-btn':'gold-btn')}" style="padding:7px 10px;font-size:11px" data-modal-gear="${item.id}">
+          ${eq ? '해제' : (owned ? '장착하기' : '구매하기')}
+        </button>
+      </div>`;
+    }).join('');
+
+    grid.querySelectorAll('button[data-modal-gear]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = GEAR_ITEMS.find(g => g.id === btn.dataset.modalGear);
+        if (!item) return;
+        const owned = rpg.ownedGear.includes(item.id);
+        if (!owned) {
+          if (gold < item.price) return;
+          gold -= item.price;
+          rpg.ownedGear.push(item.id);
+          rpg.equipped[item.slot] = item.id;
+          sfxRound();
+        } else if (rpg.equipped[item.slot] === item.id) {
+          rpg.equipped[item.slot] = null;
+        } else {
+          rpg.equipped[item.slot] = item.id;
+          sfxDribble();
+        }
+        saveProgress();
+        refreshStatUI();
+        renderRpgHub();
+        window.openGearPartModal(validSlot);
+      });
+    });
+    modal.classList.remove('hidden');
+  };
+
+  document.getElementById('btn-close-gear-part')?.addEventListener('click', () => {
+    document.getElementById('gear-part-modal')?.classList.add('hidden');
+  });
+  document.querySelectorAll('[data-slot-filter]').forEach(box => {
+    box.addEventListener('click', () => window.openGearPartModal(box.dataset.slotFilter));
+  });
+  document.querySelectorAll('#inv-category-tabs .maple-inv-tab').forEach(tb => {
+    tb.addEventListener('dblclick', () => window.openGearPartModal(tb.dataset.invcat));
+  });
+})();
+
 </script>
+
+<style>
+#maple-set-tooltip{
+  position:fixed;z-index:120;pointer-events:none;display:none;
+  min-width:255px;max-width:345px;padding:12px 14px;border-radius:12px;
+  background:rgba(15,18,32,.96);border:1px solid rgba(192,132,252,.65);
+  box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06) inset;
+  color:#f8fafc;font-size:12px;line-height:1.5;
+}
+#maple-set-tooltip .mst-title{font-weight:800;font-size:13px;color:#e9d5ff;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+#maple-set-tooltip .mst-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dashed rgba(148,163,184,.18)}
+#maple-set-tooltip .mst-row:last-child{border-bottom:none}
+#maple-set-tooltip .mst-val{color:#fde047;font-weight:700}
+#maple-set-tooltip .mst-foot{margin-top:7px;font-size:11px;color:#cbd5e1}
+</style>
+<div id="maple-set-tooltip"></div>
+<script>
+(function applyMapleSetTooltipAndScaling(){
+  const BASE_STEAL_RANGE = 2.45;
+  const origCalcSetEffect = typeof calcSetEffect === 'function' ? calcSetEffect : null;
+
+  window.calcSetEffect = function(){
+    const slots = ['shoes','band','jersey','hat'];
+    const equipped = slots.map(s => GEAR_ITEMS.find(g => g.id === rpg.equipped[s])).filter(Boolean);
+    if(equipped.length < 2){
+      return {
+        count: equipped.length, tier: 0, curve: 0,
+        stealRangeMul: 1, accMul: 1,
+        stealRangeAdd: 0, stealProcChance: 0,
+        label: '세트 미발동'
+      };
+    }
+    const counts = {};
+    for(const item of equipped){
+      const t = item.tier || 1;
+      counts[t] = (counts[t] || 0) + 1;
+    }
+    let bestTier = 0, bestCnt = 0;
+    for(const [t, c] of Object.entries(counts)){
+      const tn = Number(t);
+      if(c > bestCnt || (c === bestCnt && tn > bestTier)){ bestCnt = c; bestTier = tn; }
+    }
+    if(bestCnt < 2){
+      const base = origCalcSetEffect ? origCalcSetEffect() : {};
+      return Object.assign(base, { count: bestCnt, tier: bestTier, stealRangeMul: 1, accMul: 1, label: '혼합 착용' });
+    }
+    const lvRatio = Math.max(0, Math.min(1, bestTier / 30));
+    const curve = Math.pow(lvRatio, 0.65);
+
+    let rangeTarget = 1.0, accTarget = 1.0, procBase = 0;
+    if(bestCnt >= 4){ rangeTarget = 1.70; accTarget = 2.00; procBase = 0.60; }
+    else if(bestCnt === 3){ rangeTarget = 1.42; accTarget = 1.55; procBase = 0.40; }
+    else { rangeTarget = 1.20; accTarget = 1.25; procBase = 0.24; }
+
+    const stealRangeMul = +(1 + (rangeTarget - 1) * curve).toFixed(3);
+    const accMul = +(1 + (accTarget - 1) * curve).toFixed(3);
+    const stealRangeAdd = +(BASE_STEAL_RANGE * (stealRangeMul - 1)).toFixed(2);
+    const stealProcChance = +(procBase * (0.45 + 0.55 * curve)).toFixed(2);
+
+    return {
+      count: bestCnt, tier: bestTier, curve,
+      stealRangeMul, accMul,
+      stealRangeAdd, stealProcChance,
+      label: `${bestCnt}세트 Lv.${bestTier}`
+    };
+  };
+
+  const origGetGearBonuses = typeof getGearBonuses === 'function' ? getGearBonuses : null;
+  if(origGetGearBonuses){
+    window.getGearBonuses = function(){
+      const gb = origGetGearBonuses();
+      const setFx = window.calcSetEffect();
+      gb.setFx = setFx;
+      gb.sweetAdd = (gb.sweetAdd || 0) * (setFx.accMul || 1);
+      return gb;
+    };
+  }
+
+  const badge = document.getElementById('set-effect-hover-badge');
+  const tip = document.getElementById('maple-set-tooltip');
+  function buildTooltipHtml(){
+    const fx = window.calcSetEffect();
+    const lv = fx.tier || 0;
+    const rows = [2,3,4].map(cnt => {
+      const r = Math.pow(Math.max(lv, 1) / 30, 0.65);
+      const rMul = cnt===4 ? 1+0.70*r : (cnt===3 ? 1+0.42*r : 1+0.20*r);
+      const aMul = cnt===4 ? 1+1.00*r : (cnt===3 ? 1+0.55*r : 1+0.25*r);
+      const active = fx.count >= cnt && lv > 0;
+      return `<div class="mst-row" style="opacity:${active?1:0.55}">
+        <span>${active?'✦':'·'} ${cnt}세트 (${lv||30}렙 기준)</span>
+        <span class="mst-val">뺏기 ${rMul.toFixed(2)}배 · 정확도 ${aMul.toFixed(2)}배</span>
+      </div>`;
+    }).join('');
+    return `
+      <div class="mst-title"><span>세트 효과 · ${fx.label}</span><span>기준 Lv.30</span></div>
+      ${rows}
+      <div class="mst-foot">
+        현재 적용: 공뺏기 <b>${fx.stealRangeMul.toFixed(2)}배</b> (+${fx.stealRangeAdd.toFixed(2)}m) · 정확도 <b>${fx.accMul.toFixed(2)}배</b><br>
+        레벨이 낮아질수록 완만히 감소하며, 30렙 풀셋에서 1.7배 / 2.0배 달성.
+      </div>`;
+  }
+  if(badge && tip){
+    badge.removeAttribute('title');
+    badge.addEventListener('mouseenter', () => { tip.innerHTML = buildTooltipHtml(); tip.style.display = 'block'; });
+    badge.addEventListener('mousemove', e => {
+      tip.innerHTML = buildTooltipHtml();
+      tip.style.left = Math.min(window.innerWidth - 360, e.clientX + 14) + 'px';
+      tip.style.top = Math.min(window.innerHeight - 215, e.clientY + 14) + 'px';
+    });
+    badge.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+  }
+})();
+</script>
+
 </body>
 </html>
