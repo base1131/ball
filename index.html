@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>NBA Hoops 1P - RPG Arena</title>
+<title>NBA Hoops 1P - RPG Arena (v3.7)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none}
 body{overflow:hidden;background:#05070c;font-family:'Inter',system-ui,-apple-system,sans-serif;color:#fff}
@@ -1985,6 +1985,15 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Tab')e.preventDefault();
   keys[e.code]=true;
   if(e.code==='KeyV'){freePointer=!freePointer;if(freePointer){if(document.pointerLockElement)document.exitPointerLock();document.body.style.cursor='none';elPointer.style.display='block';elCross.style.opacity='0.3'}else{document.body.style.cursor='none';elPointer.style.display='none';elCross.style.opacity='0.85';if(playing)try{const p=renderer.domElement.requestPointerLock?.();if(p&&p.catch)p.catch(()=>{});}catch(e){}}}
+  if(e.code==='KeyX'&&playing&&!practiceMode&&!checking&&readyTimer<=0){
+    if(possession==='loose'||possession==='ai'||possession==='ai2'){
+      doCheckBall(possession==='player'?'player':'ai');
+    }else{
+      window.__bumpCd=0;
+      const toAi=new THREE.Vector3(ai.pos.x-player.pos.x,0,ai.pos.z-player.pos.z);
+      if(toAi.length()>0.01){toAi.normalize();player.vel.addScaledVector(toAi,7.5);player.swipe=1;sfxJump();showCallout('박치기 돌진!','#ff7b29');}
+    }
+  }
   if(e.code==='KeyC'&&playing&&readyTimer<=0){startJump(0.78)}
   if(e.code==='KeyZ'&&playing&&readyTimer<=0){triggerZJumpDunk()}
   if(e.code==='KeyR'&&rpg.ownedSkills?.r!==false&&possession==='player'&&!ballActive&&player.cdR<=0&&readyTimer<=0){const gb=getGearBonuses();const cd=Math.max(0.35,(1-((stats.drib-1)/49)*0.35)*(1-gb.dribMul*0.4));player.moveFromHand=player.dribbleHand;player.dribbleHand*=-1;player.moveToHand=player.dribbleHand;player.moveStyle=1;player.moveTimer=0.38;player.moveMaxTimer=0.38;player.vel.x+=Math.cos(player.yaw)*player.dribbleHand*4.2;player.cdR=cd;matchStats.you.crossovers++;sfxDribble();sfxSqueak();spawnSkillRing(player.pos,0xfacc15);showCallout('CROSSOVER','#facc15')}
@@ -2187,7 +2196,8 @@ let checking=false,readyTimer=0,checkPhase=0,checkT=0,checkScorer=null;
 const checkFrom=new THREE.Vector3(),checkTo=new THREE.Vector3();
 function doCheckBall(scorer){
   checking=true;ballActive=false;passActive=false;charging=false;power=0;elPowerWrap.classList.remove('show');
-  checkScorer=scorer;checkPhase=1;checkT=0;showCallout('CHECK','#facc15');
+  player.vel.set(0,0,0);ai.moveStyle=0;ai.moveTimer=0;
+  checkScorer=scorer;checkPhase=1;checkT=0;showCallout('CHECK BALL · 체크','#facc15');
   if(scorer==='player'||scorer==='mate'){
     player.pos.set(0,1.65,2.5);player.vel.set(0,0,0);player.yaw=0;player.pitch=0.12;player.jumpY=0;player.jumping=false;
     ai.pos.set(0.4,0,-6.5);if(is2v2){mate.pos.set(-2.4,0,-3.5);ai2.pos.set(-2.4,0,-5.2)}
@@ -2276,7 +2286,7 @@ function endRound(){
   }else{
     setTimeout(()=>{
       round++;elRoundNum.textContent=round;scoreYou=0;scoreCpu=0;roundScoreYou=0;roundScoreCpu=0;elYou.textContent='0';elCpu.textContent='0';timeLeft=30;elTimer.textContent='30';
-      player.pos.set(0,1.65,2.5);player.yaw=0;ai.pos.set(1.3,0,-3.5);giveBallTo('player');playing=true;sfxRound();
+      player.pos.set(0,1.65,2.5);player.yaw=0;ai.pos.set(1.3,0,-3.5);if(is2v2){mate.pos.set(-2.5,0,-3.5);ai2.pos.set(-2.5,0,-5.5);}giveBallTo('player');playing=true;sfxRound();
       if(!freePointer)try{const p=renderer.domElement.requestPointerLock?.();if(p&&p.catch)p.catch(()=>{});}catch(e){}
     },1500);
   }
@@ -2297,7 +2307,7 @@ function startGame(){
   scoreYou=0;scoreCpu=0;roundScoreYou=0;roundScoreCpu=0;resetMatchStats();round=1;roundWinsYou=0;roundWinsCpu=0;matchElapsed=0;shotsMadeYou=0;shotClock=18;shotClockAcc=0;player.stamina=100;player.exhausted=false;
   player.stealShield=0;ai.stealShield=0;ai2.stealShield=0;
   elYou.textContent='0';elCpu.textContent='0';rDots.forEach(d=>d.className='r-dot');syncWinDots();timeLeft=30;elTimer.textContent='30';
-  practiceMode=false;defBody.visible=true;
+  practiceMode=false;defBody.visible=true;mateBody.visible=is2v2;ai2Body.visible=is2v2;
   elPracticeBar.classList.remove('show');elPowerWrap.classList.remove('prac-pos');elPracExit.classList.remove('show');
   elSkills.style.display='flex';elControls.style.display='block';elRounds.style.display='flex';elPossess.style.display='block';
   playing=true;freePointer=false;elPointer.style.display='none';elCross.style.opacity='0.85';document.body.style.cursor='none';
@@ -2552,6 +2562,76 @@ function triggerZJumpDunk(){
   showCallout('3RD PERSON DUNK!', '#ffffff');
 }
 
+
+function separateEntities(dt){
+  const actors = [
+    { id:'player', pos:player.pos, r:0.56, isPlayer:true, body:null },
+    { id:'ai', pos:ai.pos, r:0.54, isPlayer:false, body:defBody }
+  ];
+  if(is2v2){
+    actors.push({ id:'mate', pos:mate.pos, r:0.52, isPlayer:false, body:mateBody });
+    actors.push({ id:'ai2', pos:ai2.pos, r:0.52, isPlayer:false, body:ai2Body });
+  }
+  for(let i=0;i<actors.length;i++){
+    for(let j=i+1;j<actors.length;j++){
+      const a=actors[i], b=actors[j];
+      const dx=b.pos.x-a.pos.x, dz=b.pos.z-a.pos.z;
+      const dist=Math.hypot(dx,dz);
+      const minDist=a.r+b.r;
+      if(dist < minDist){
+        const nx = dist > 0.0001 ? dx/dist : 1;
+        const nz = dist > 0.0001 ? dz/dist : 0;
+        const overlap = minDist - dist;
+        if(a.isPlayer){
+          player.pos.x -= nx * overlap * 0.65;
+          player.pos.z -= nz * overlap * 0.65;
+          b.pos.x += nx * overlap * 0.35;
+          b.pos.z += nz * overlap * 0.35;
+        }else if(b.isPlayer){
+          a.pos.x -= nx * overlap * 0.35;
+          a.pos.z -= nz * overlap * 0.35;
+          player.pos.x += nx * overlap * 0.65;
+          player.pos.z += nz * overlap * 0.65;
+        }else{
+          a.pos.x -= nx * overlap * 0.5;
+          a.pos.z -= nz * overlap * 0.5;
+          b.pos.x += nx * overlap * 0.5;
+          b.pos.z += nz * overlap * 0.5;
+        }
+        clampCourt(a.pos); clampCourt(b.pos);
+
+        // 박치기(BUMP/CHARGE) 판정: 스프린트 중이거나 상대와 충돌 속도가 클 때
+        const relSpeed = a.isPlayer ? Math.hypot(player.vel.x, player.vel.z) : (b.isPlayer ? Math.hypot(player.vel.x, player.vel.z) : 0);
+        const playerChargingBump = (a.isPlayer || b.isPlayer) && (keys['ShiftLeft']||keys['ShiftRight']) && relSpeed > 5.2 && !ballActive && !checking && readyTimer<=0;
+        if(playerChargingBump && (window.__bumpCd || 0) <= 0){
+          window.__bumpCd = 1.05;
+          const targetObj = a.isPlayer ? b : a;
+          const dirSign = a.isPlayer ? 1 : -1;
+          targetObj.pos.x += nx * dirSign * 1.15;
+          targetObj.pos.z += nz * dirSign * 1.15;
+          clampCourt(targetObj.pos);
+          player.vel.x -= nx * dirSign * 2.2;
+          player.vel.z -= nz * dirSign * 2.2;
+          player.swipe = 1;
+          screenShake = Math.max(screenShake, 0.42);
+          sfxSteal();
+          spawnSkillRing(targetObj.pos, 0xff7b29);
+          if(targetObj.id === 'ai' || targetObj.id === 'ai2'){
+            ai.moveStyle = 5; ai.moveTimer = 0.65; ai.stealCooldown = Math.max(ai.stealCooldown, 1.4);
+            if((possession === 'ai' || possession === 'ai2') && ai.stealShield <= 0 && Math.random() < 0.55){
+              giveBallTo('player', false, true);
+              showCallout('박치기 스틸!','#facc15');
+            }else{
+              showCallout('박치기! 밀어냄','#ff7b29');
+            }
+          }
+        }
+      }
+    }
+  }
+  window.__bumpCd = Math.max(0, (window.__bumpCd || 0) - dt);
+}
+
 const clock=new THREE.Clock();let dribbleAcc=0;
 function animate(){
   requestAnimationFrame(animate);
@@ -2619,7 +2699,7 @@ function animate(){
         const bs=getBossScale(), effGap=cfg.gap*bs.gapMul, effSpd=cfg.aiSpeed*bs.speedMul;
         const sideSlide = Math.sin(performance.now()*0.0042) * 0.65;
         const perp = new THREE.Vector3(-toH.z, 0, toH.x);
-        const tgt=new THREE.Vector3(player.pos.x+toH.x*effGap + perp.x*sideSlide,0,player.pos.z+toH.z*effGap + perp.z*sideSlide);
+        const defTarget = (is2v2 && possession==='mate') ? mate.pos : ((is2v2 && possession==='ai2') ? ai2.pos : player.pos); const toH2=new THREE.Vector3(-defTarget.x,0,HOOP_Z-defTarget.z).normalize(); const tgt=new THREE.Vector3(defTarget.x+toH2.x*effGap + perp.x*sideSlide,0,defTarget.z+toH2.z*effGap + perp.z*sideSlide);
         const dT=tgt.clone().sub(ai.pos);if(dT.length()>0.1){ai.pos.addScaledVector(dT.normalize(),effSpd*dt*cfg.react);ai.idle=false}else ai.idle=true;
         if(player.stealShield<=0 && player.pos.distanceTo(new THREE.Vector3(ai.pos.x,player.pos.y,ai.pos.z))<cfg.stealRange)trySteal('ai');
       }else if(possession==='ai'&&readyTimer<=0){
@@ -2632,7 +2712,11 @@ function animate(){
           ai.pos.addScaledVector(toH.add(weave).normalize(),cfg.aiSpeed*bsAi.speedMul*1.02*dt);
         }
         ai.dribblePhase+=dt*(9.5*bsAi.speedMul);
-        if(ai.shotCooldown<=0&&!charging&&dH<=ai.targetDist+1.1){ai.shotCooldown=2.05;shoot('ai')}
+        if(ai.shotCooldown<=0&&!charging&&dH<=ai.targetDist+1.1){
+          ai.shotCooldown=2.05;
+          if(is2v2 && Math.random()<0.5){ possession='ai2'; ai2.soloTimer=0; ai2.shotCooldown=1.0; updatePossessUI(); showCallout('CPU LINK PASS','#38bdf8'); }
+          else { shoot('ai'); }
+        }
       }else if(possession==='loose'){
         const toB=new THREE.Vector3(ball.position.x-ai.pos.x,0,ball.position.z-ai.pos.z);
         const sprintBoost = (ballActive && !scoredThisShot && (hitRim || hitBoard || ballVel.y < -1.2)) ? 1.48 : 1.18;
@@ -2643,10 +2727,115 @@ function animate(){
           pickupLoose('ai', dt);
         }
       }
+      if(is2v2){
+        mate.cdMove=Math.max(0,mate.cdMove-dt); mate.passCooldown=Math.max(0,mate.passCooldown-dt); mate.shotCooldown=Math.max(0,mate.shotCooldown-dt);
+        if(mate.moveTimer>0){mate.moveTimer-=dt;if(mate.moveTimer<=0)mate.moveStyle=0;}
+        const passCueEl=document.getElementById('pass-cue');
+        if(possession==='player' && !ballActive && !passActive && readyTimer<=0){
+          const dMate=Math.hypot(mate.pos.x-player.pos.x, mate.pos.z-player.pos.z);
+          const dAi2=Math.hypot(ai2.pos.x-mate.pos.x, ai2.pos.z-mate.pos.z);
+          passReady = dMate < 8.5 && dAi2 > 1.35;
+          passRing.visible = passReady;
+          if(passCueEl) passCueEl.style.display = passReady ? 'block' : 'none';
+        }else{
+          passReady=false; passRing.visible=false;
+          if(passCueEl) passCueEl.style.display='none';
+        }
+        ai2.stealCooldown = Math.max(0, ai2.stealCooldown - dt);
+        mate.stealCooldown = Math.max(0, mate.stealCooldown - dt);
+        const isTeamOffense = (possession === 'player' || possession === 'mate');
+        const isEnemyOffense = (possession === 'ai' || possession === 'ai2');
+
+        if(possession==='mate'){
+          mate.soloTimer += dt;
+          const toH=new THREE.Vector3(-mate.pos.x,0,HOOP_Z-mate.pos.z);
+          const dH=toH.length();
+          if(mate.pendingDecision){
+            mate.decisionDelay -= dt;
+            if(mate.decisionDelay<=0){
+              mate.pendingDecision=false;
+              mate.decision = (Math.random() < 0.5) ? 'pass' : 'attack';
+            }
+          }
+          if(dH > 3.6){
+            toH.normalize();
+            mate.pos.addScaledVector(toH, cfg.aiSpeed*0.98*dt);
+          }
+          mate.dribblePhase += dt*9.2;
+          if(mate.shotCooldown<=0 && (mate.decision==='attack' || mate.soloTimer>2.1) && dH<6.4){
+            mate.shotCooldown=2.0; shoot('mate');
+          }else if((mate.decision==='pass' || mate.soloTimer>1.5) && mate.passCooldown<=0){
+            mate.passCooldown=1.2; mate.soloTimer=0; startPassMotion('mate','player');
+          }
+        }else if(possession==='ai2'){
+          ai2.soloTimer = (ai2.soloTimer || 0) + dt;
+          const toH=new THREE.Vector3(-ai2.pos.x,0,HOOP_Z-ai2.pos.z);
+          const dH=toH.length();
+          if(dH > 3.8) ai2.pos.addScaledVector(toH.normalize(), cfg.aiSpeed*0.98*dt);
+          ai2.dribblePhase += dt*9.2;
+          if(ai2.shotCooldown<=0 && (ai2.soloTimer>1.6 || dH<4.6)){
+            ai2.shotCooldown=2.0; ai2.soloTimer=0; shoot('ai2');
+          }else if(ai2.soloTimer>1.2 && ai2.passCooldown<=0 && Math.random()<0.5){
+            ai2.passCooldown=1.2; ai2.soloTimer=0; possession='ai'; ai.shotCooldown=1.1; updatePossessUI(); showCallout('CPU LINK PASS','#38bdf8');
+          }
+        }else if(isTeamOffense){
+          // 아군 공격 상황: 팀원(mate)은 연계/오픈 컷인, 상대 수비(ai2)는 공 가진 아군(player 또는 mate)을 따라가서 스틸
+          const mateTgt = new THREE.Vector3(player.pos.x < 0 ? 3.2 : -3.2, 0, Math.max(-6.8, player.pos.z - 2.4));
+          const dM = mateTgt.clone().sub(mate.pos);
+          if(dM.length()>0.2) mate.pos.addScaledVector(dM.normalize(), cfg.aiSpeed*0.94*dt);
+
+          const carrierPos = possession==='mate' ? mate.pos : player.pos;
+          const toCarrier = carrierPos.clone().sub(ai2.pos);
+          const dAi2C = toCarrier.length();
+          if(dAi2C > 0.95) ai2.pos.addScaledVector(toCarrier.normalize(), cfg.aiSpeed*1.06*dt);
+          if(possession==='mate' && dAi2C < 1.85 && ai2.stealCooldown <= 0 && mate.stealCooldown <= 0){
+            ai2.stealCooldown = 2.6;
+            if(Math.random() < 0.36){
+              giveBallTo('ai2', false, true);
+              matchStats.cpu.steals++; sfxSteal(); triggerStealFX(false); showCallout('CPU2 STEAL!','#f87171');
+            }
+          }
+        }else if(isEnemyOffense){
+          // 상대 공격 상황: 우리팀(mate)은 공 가진 상대(ai 또는 ai2)에게 집중 추격 & 스틸
+          const ballCarrierPos = possession==='ai2' ? ai2.pos : ai.pos;
+          const toCarrier = ballCarrierPos.clone().sub(mate.pos);
+          const dMateC = toCarrier.length();
+          if(dMateC > 0.75) mate.pos.addScaledVector(toCarrier.normalize(), cfg.aiSpeed*1.16*dt);
+          if(dMateC < 1.95 && mate.stealCooldown <= 0){
+            mate.stealCooldown = 1.9;
+            if(Math.random() < 0.52){
+              giveBallTo('mate', false, true);
+              matchStats.you.steals++; sfxSteal(); triggerStealFX(true); showCallout('TEAM STEAL!','#4ade80');
+            }
+          }
+
+          // 상대 비볼핸들러(ai2)는 패스 연계 지원 위치로 이동
+          const ai2Tgt = new THREE.Vector3(ai.pos.x < 0 ? 3.0 : -3.0, 0, Math.max(-6.6, ai.pos.z - 2.2));
+          const dA2 = ai2Tgt.clone().sub(ai2.pos);
+          if(dA2.length()>0.2) ai2.pos.addScaledVector(dA2.normalize(), cfg.aiSpeed*0.88*dt);
+        }else{
+          // 루즈볼: 서로 공 쫓아가기
+          const toBallM = new THREE.Vector3(ball.position.x - mate.pos.x, 0, ball.position.z - mate.pos.z);
+          if(toBallM.length()>0.2) mate.pos.addScaledVector(toBallM.normalize(), cfg.aiSpeed*1.12*dt);
+          const toBallA2 = new THREE.Vector3(ball.position.x - ai2.pos.x, 0, ball.position.z - ai2.pos.z);
+          if(toBallA2.length()>0.2) ai2.pos.addScaledVector(toBallA2.normalize(), cfg.aiSpeed*1.12*dt);
+        }
+        clampCourt(mate.pos); clampCourt(ai2.pos);
+        mateBody.position.set(mate.pos.x,0,mate.pos.z);
+        ai2Body.position.set(ai2.pos.x,0,ai2.pos.z);
+        const mateLook = isEnemyOffense ? (possession==='ai2'?ai2.pos:ai.pos) : new THREE.Vector3(0,0,HOOP_Z);
+        const ai2Look = isTeamOffense ? (possession==='mate'?mate.pos:player.pos) : new THREE.Vector3(0,0,HOOP_Z);
+        mateBody.rotation.y=Math.atan2(mateLook.x-mate.pos.x,mateLook.z-mate.pos.z);
+        ai2Body.rotation.y=Math.atan2(ai2Look.x-ai2.pos.x,ai2Look.z-ai2.pos.z);
+        mate.runPhase += dt*7.5; ai2.runPhase += dt*7.2;
+        animateBodyLimbs(mateBody, mate.runPhase, mate.moveStyle, 0, mate.shotCooldown>1.4, false, dt);
+        animateBodyLimbs(ai2Body, ai2.runPhase, ai2.moveStyle, 0, ai2.shotCooldown>1.4, false, dt, possession==='mate');
+      }
+      separateEntities(dt);
       clampCourt(ai.pos);defBody.position.set(ai.pos.x,0,ai.pos.z);
-      if(ai.moveStyle!==5 && ai.moveStyle!==6) defBody.rotation.y=Math.atan2(player.pos.x-ai.pos.x,player.pos.z-ai.pos.z);
+      if(ai.moveStyle!==5 && ai.moveStyle!==6){ const lookTgt = (is2v2 && possession==='ai2') ? ai2.pos : player.pos; defBody.rotation.y=Math.atan2(lookTgt.x-ai.pos.x,lookTgt.z-ai.pos.z); }
       ai.runPhase += dt * (ai.idle ? 2.2 : cfg.aiSpeed * 2.1);
-      animateBodyLimbs(defBody, ai.runPhase, ai.moveStyle, ai.swipe, ai.shotCooldown>1.25, false, dt);
+      animateBodyLimbs(defBody, ai.runPhase, ai.moveStyle, ai.swipe, ai.shotCooldown>1.25, false, dt, possession==='player');
     }
   }
 
