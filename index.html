@@ -337,12 +337,107 @@ canvas{display:block;width:100%;height:100%}
   padding:8px 11px;font-size:11px;line-height:1.45;color:#e2e8f0;box-shadow:0 12px 28px rgba(0,0,0,.65)
 }
 
+
+/* === Chapter 3 Boss RPG Mode & Clean UI === */
+#ch3-hud{
+  display:none;position:fixed;left:50%;top:18px;transform:translateX(-50%);
+  background:rgba(12,15,28,.95);border:2px solid rgba(239,68,68,.85);
+  border-radius:16px;padding:11px 22px;gap:16px;align-items:center;z-index:22;
+  box-shadow:0 12px 36px rgba(0,0,0,.78),0 0 26px rgba(239,68,68,.42);min-width:460px;flex-wrap:wrap;justify-content:center;
+}
+#ch3-boss-title{font-size:12px;font-weight:900;color:#fca5a5;letter-spacing:.4px}
+#ch3-phase-badge{
+  font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px;
+  background:rgba(255,255,255,.12);color:#f8fafc;border:1px solid rgba(255,255,255,.25);
+  transition:all .2s;
+}
+#ch3-phase-badge.rage{background:rgba(239,68,68,.35);color:#fecaca;border-color:#ef4444;box-shadow:0 0 10px rgba(239,68,68,.6)}
+#ch3-phase-badge.fury{background:rgba(249,115,22,.4);color:#ffedd5;border-color:#f97316;box-shadow:0 0 12px rgba(249,115,22,.7)}
+#ch3-phase-badge.saiyan{background:rgba(56,189,248,.35);color:#e0f2fe;border-color:#38bdf8;box-shadow:0 0 14px rgba(56,189,248,.75)}
+#ch3-phase-badge.ssj{background:rgba(250,204,21,.4);color:#fef9c3;border-color:#facc15;box-shadow:0 0 18px rgba(250,204,21,.85)}
+#ch3-phase-badge.fusion{background:linear-gradient(90deg,#a855f7,#ec4899,#facc15);color:#0f172a;border-color:#fff;box-shadow:0 0 22px rgba(236,72,153,.95);animation:pulseFusion .6s infinite alternate}
+@keyframes pulseFusion{from{transform:scale(1)}to{transform:scale(1.08)}}
+.ch3-hp-wrap{width:220px;height:15px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;border:1.5px solid rgba(255,255,255,.32)}
+#ch3-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .18s ease}
+#ch3-hp-text{font-size:11px;font-weight:900;color:#fde047}
+#ch3-hearts{display:flex;gap:4px;align-items:center}
+.ch3-heart{font-size:14px;filter:drop-shadow(0 0 4px rgba(239,68,68,.7));transition:opacity .2s,transform .2s}
+.ch3-heart.lost{opacity:.18;filter:grayscale(1);transform:scale(.85)}
+#ch3-warn-vignette{
+  position:fixed;inset:0;pointer-events:none;z-index:17;opacity:0;
+  background:radial-gradient(circle,transparent 42%,rgba(220,38,38,.48) 100%);
+  transition:opacity .12s;
+}
+#ch3-danger-banner{
+  position:fixed;left:50%;top:128px;transform:translateX(-50%);
+  padding:4px 14px;border-radius:99px;background:rgba(153,27,27,.9);
+  border:1.5px solid #f87171;color:#fef2f2;font-size:11px;font-weight:900;
+  letter-spacing:.8px;display:none;pointer-events:none;z-index:18;
+  box-shadow:0 0 18px rgba(239,68,68,.8);
+}
+#steal-urgent-vignette{
+  position:fixed;inset:0;pointer-events:none;z-index:22;opacity:0;
+  background:radial-gradient(circle,rgba(239,68,68,.06) 28%,rgba(185,28,28,.72) 100%);
+  transition:opacity .12s;
+}
+#steal-urgent-banner{
+  position:fixed;left:50%;top:32%;transform:translate(-50%,-50%) scale(0.9);
+  padding:10px 24px;border-radius:12px;background:rgba(127,29,29,.94);
+  border:2px solid #f87171;color:#fff;font-size:20px;font-weight:900;letter-spacing:1.2px;
+  text-shadow:0 0 12px #ef4444;box-shadow:0 0 36px rgba(239,68,68,.95);
+  pointer-events:none;z-index:23;opacity:0;transition:all .14s;
+}
+#steal-urgent-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1.06)}
+/* Cleaner Callout: compact, non-cluttering */
+#callout{
+  top:19%!important;font-size:22px!important;font-weight:800!important;
+  padding:4px 14px!important;border-radius:999px!important;
+  background:rgba(9,13,24,.72)!important;border:1px solid rgba(255,255,255,.16)!important;
+  backdrop-filter:blur(6px)!important;letter-spacing:.4px!important;
+  text-shadow:0 2px 8px rgba(0,0,0,.65)!important;
+}
+.chapter-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.career-chapter-box.ch3{border-color:rgba(239,68,68,.48);box-shadow:inset 0 1px 0 rgba(239,68,68,.2)}
+
+
+#hp-lost-alert{
+  position:fixed;left:50%;top:28%;transform:translate(-50%,-50%) scale(0.92);
+  padding:10px 26px;border-radius:14px;background:rgba(127,29,29,.94);
+  border:2px solid #fca5a5;color:#fef2f2;font-size:22px;font-weight:900;
+  letter-spacing:1px;box-shadow:0 0 28px rgba(239,68,68,.85);
+  opacity:0;pointer-events:none;z-index:35;transition:all .16s ease;
+}
+#hp-lost-alert.show{opacity:1;transform:translate(-50%,-50%) scale(1.05);}
+#boss-siren-alert{
+  position:fixed;left:50%;top:17%;transform:translate(-50%,-50%) scale(0.92);
+  padding:11px 28px;border-radius:999px;background:rgba(30,10,20,.95);
+  border:2px solid #facc15;color:#fef08a;font-size:19px;font-weight:900;
+  letter-spacing:.6px;box-shadow:0 0 32px rgba(239,68,68,.95);
+  opacity:0;pointer-events:none;z-index:36;transition:all .16s ease;
+}
+#boss-siren-alert.show{opacity:1;transform:translate(-50%,-50%) scale(1.04);}
+
+
+#ch3-prep-banner{
+  display:none;position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);
+  padding:14px 32px;border-radius:16px;
+  background:rgba(10,14,26,0.92);border:2px solid rgba(250,204,21,0.85);
+  color:#fef08a;font-size:28px;font-weight:900;letter-spacing:2px;
+  box-shadow:0 0 36px rgba(0,0,0,0.75),0 0 24px rgba(250,204,21,0.35);
+  z-index:38;pointer-events:none;text-align:center;
+}
+
 </style>
 </head>
 <body>
+<div id="ch3-prep-banner">준비중</div>
+
+<div id="hp-lost-alert">피가 달앗습니다</div>
+<div id="boss-siren-alert">위험감지 ( 보스가 변신 햇습니다 )</div>
+
 <div id="steal-flash"></div>
 <div id="hud">
-  <div class="topbar" style="justify-content:center;gap:12px;padding:12px 18px">
+  <div id="match-topbar" class="topbar" style="justify-content:center;gap:12px;padding:12px 18px">
     <div class="panel" style="display:flex;flex-direction:column;gap:6px;min-width:156px;border-color:rgba(255,123,41,.45)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
         <span class="label" style="color:#ffb07a">MY</span>
@@ -383,6 +478,21 @@ canvas{display:block;width:100%;height:100%}
   <div id="hud-menu-btn" style="display:none"></div>
   <div id="mode-tag" style="display:none"><span id="round-num">1</span><span id="diff-label"></span></div>
   <div id="rounds" style="display:none"><div class="r-dot" id="r1"></div><div class="r-dot" id="r2"></div><div class="r-dot" id="r3"></div></div>
+  <div id="ch3-warn-vignette"></div>
+<div id="steal-urgent-vignette"></div>
+<div id="steal-urgent-banner">⚠ 공 스틸 당함! 즉시 수비!</div>
+<div id="ch3-danger-banner">⚠ 보스 공격 경고! 빨간 원 밖으로 피하세요!</div>
+<div id="ch3-hud">
+  <div style="display:flex;align-items:center;gap:8px">
+    <span id="ch3-boss-title">3장 · 보스</span>
+    <span id="ch3-phase-badge">일반</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:7px">
+    <div class="ch3-hp-wrap"><div id="ch3-hp-fill"></div></div>
+    <span id="ch3-hp-text">20 / 20</span>
+  </div>
+  <div id="ch3-hearts" title="내 체력 (5번 맞으면 패배)"></div>
+</div>
   <div id="ch2-hud" style="display:none;position:fixed;left:50%;top:74px;transform:translateX(-50%);background:rgba(15,23,42,.9);border:1px solid rgba(244,63,94,.6);border-radius:12px;padding:6px 14px;gap:14px;align-items:center;z-index:14;box-shadow:0 6px 18px rgba(0,0,0,.45)">
     <div style="font-size:11px;font-weight:900;color:#fda4af" id="ch2-boss-name">보스</div>
     <div style="display:flex;gap:5px;align-items:center"><span style="font-size:10px;color:#cbd5e1;font-weight:800">HP</span><span id="ch2-hp-bars" style="display:flex;gap:4px"></span></div>
@@ -533,12 +643,13 @@ canvas{display:block;width:100%;height:100%}
           </div>
         </div>
         <div class="rpg-card-top" style="margin-top:2px">
-          <div class="rpg-card-title">커리어 시즌 챌린지 (1장 9단계 · 2장 괴물 5마리)</div>
+          <div class="rpg-card-title">커리어 시즌 챌린지 (1장 9단계 · 2장 괴물 5마리 · 3장 RPG 보스 3명)</div>
           <span class="rpg-tag" id="career-progress-tag">0 / 9 클리어</span>
         </div>
         <div class="chapter-tabs" style="margin-bottom:4px">
           <button type="button" class="chapter-tab active" id="btn-open-ch1-modal" data-chapter-modal="1">1장 보스창 <small>(9단계)</small></button>
           <button type="button" class="chapter-tab" id="btn-open-ch2-modal" data-chapter-modal="2">2장 보스창 <small>(괴물 5마리)</small></button>
+          <button type="button" class="chapter-tab" id="btn-open-ch3-modal" data-chapter-modal="3" style="border-color:rgba(239,68,68,.55)">3장 보스창 <small>(RPG 3명)</small></button>
         </div>
         <div id="career-list" style="display:none"></div>
       </div>
@@ -819,6 +930,10 @@ const CAREER_STAGES = [
   { id:12, chapter:2, name:'변이 구역 III', boss:'관절 분절형', diff:'hard', maxGold:6400, hpBars:3, concedeLimit:20, title:'분절 해체자', desc:'2장 3번 보스. 분리된 관절과 공중 코어가 각도를 교란한다. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x6d28d9, shorts:0x1e1b4b, num:'M3', skin:0xa78bfa, scale:[1.05,1.15,1.05], band:0xc4b5fd, accent:0x8b5cf6, style:'segmented' } },
   { id:13, chapter:2, name:'변이 구역 IV', boss:'가시 장갑형', diff:'hard', maxGold:7800, hpBars:3, concedeLimit:20, title:'가시 돌파자', desc:'2장 4번 보스. 온몸에 솟은 가시 장갑으로 근접을 위협한다. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x991b1b, shorts:0x18181b, num:'M4', skin:0xef4444, scale:[1.2,1.18,1.2], band:0xfca5a5, accent:0xf97316, style:'spiked' } },
   { id:14, chapter:2, name:'변이 구역 V', boss:'융합 변이체', diff:'hard', maxGold:9500, hpBars:3, concedeLimit:20, title:'신체변이 정복자', desc:'2장 최종 보스. 모든 신체 변화가 융합된 최상위 괴물. (보스 HP 3칸 / 20실점 패배)', visual:{ jersey:0x0f172a, shorts:0x020617, num:'M5', skin:0xf43f5e, scale:[1.28,1.3,1.28], band:0xfacc15, accent:0x38bdf8, style:'mutant' } },
+  // 3장: 보스가 농구골대를 달고 있는 RPG 레이드 보스 3명 (골대 20/40/60회 적중, 내 목숨 5)
+  { id:15, chapter:3, name:'RPG 레이드 I', boss:'림 가디언', diff:'hard', maxGold:220000, targetHits:20, playerLives:5, title:'림 브레이커', desc:'3장 1번 보스. 보스가 등에 농구골대를 달고 이동하며 붉은 원 공격! 20번 넣으면 클리어. (피 없을 때 분노모드)', visual:{ jersey:0xdc2626, shorts:0x18181b, num:'B1', skin:0xfca5a5, scale:[1.35,1.25,1.35], band:0xfef08a, accent:0xef4444, style:'titan' } },
+  { id:16, chapter:3, name:'RPG 레이드 II', boss:'블레이즈 타이탄', diff:'hard', maxGold:350000, targetHits:40, playerLives:5, title:'분노 정복자', desc:'3장 2번 보스. 40번 넣으면 클리어. 체력 50% 분노 / 25% 격노 모드 발동! 붉은 원 연타 주의.', visual:{ jersey:0xea580c, shorts:0x09090b, num:'B2', skin:0xfb923c, scale:[1.45,1.35,1.45], band:0xfacc15, accent:0xf97316, style:'spiked' } },
+  { id:17, chapter:3, name:'RPG 레이드 III', boss:'코스믹 퓨전 오버로드', diff:'hard', maxGold:550000, targetHits:60, playerLives:5, title:'퓨전 슬레이어', desc:'3장 최종 보스. 엄청난 집중력 필수! 60번 넣으면 클리어. 50% 사이언 / 25% 초사이언 / 10% 퓨전모드!', visual:{ jersey:0x7e22ce, shorts:0x020617, num:'B3', skin:0xe879f9, scale:[1.55,1.42,1.55], band:0xffffff, accent:0xfacc15, style:'mutant' } },
 ];
 
 const GEAR_TIERS = [
@@ -889,45 +1004,48 @@ for(const slot of ['shoes','band','jersey','hat']){
 }
 
 const QUEST_DEFS = [
-  { id:'d_score',   cat:'daily', title:'[일일] 득점 루틴 I', desc:'오늘 누적 45점 득점', target:45, reward:500 },
-  { id:'d_score2',  cat:'daily', title:'[일일] 득점 루틴 II', desc:'오늘 누적 90점 득점', target:90, reward:550 },
-  { id:'d_score3',  cat:'daily', title:'[일일] 득점 루틴 III', desc:'오늘 누적 140점 득점', target:140, reward:600 },
-  { id:'d_steal',   cat:'daily', title:'[일일] 스틸 압박 I', desc:'오늘 스틸 성공 8회', target:8, reward:400 },
-  { id:'d_steal2',  cat:'daily', title:'[일일] 스틸 압박 II', desc:'오늘 스틸 성공 16회', target:16, reward:450 },
-  { id:'d_pass',    cat:'daily', title:'[일일] 2v2 패스 I', desc:'오늘 패스 연계 7회', target:7, reward:300 },
-  { id:'d_pass2',   cat:'daily', title:'[일일] 2v2 패스 II', desc:'오늘 패스 연계 15회', target:15, reward:350 },
-  { id:'d_boss',    cat:'daily', title:'[일일] 보스 출격 I', desc:'오늘 보스전 2회 진행', target:2, reward:300 },
-  { id:'d_boss2',   cat:'daily', title:'[일일] 보스 출격 II', desc:'오늘 보스전 5회 진행', target:5, reward:350 },
-  { id:'d_gear',    cat:'daily', title:'[일일] 장비 점검 I', desc:'장신구 누적 2개 보유', target:2, reward:250 },
-  { id:'d_gear2',   cat:'daily', title:'[일일] 장비 점검 II', desc:'장신구 누적 5개 보유', target:5, reward:250 },
-  { id:'d_grind',   cat:'daily', title:'[일일] 코트 지박령', desc:'오늘 누적 200점 득점', target:200, reward:300 },
-  { id:'d_lock',    cat:'daily', title:'[일일] 락다운 마스터', desc:'오늘 스틸 성공 25회', target:25, reward:250 },
-  { id:'n_gear',    cat:'normal', title:'[일반] 장신구 입문', desc:'장신구 6개 수집', target:6, reward:5000 },
-  { id:'n_gear2',   cat:'normal', title:'[일반] 장신구 컬렉터', desc:'장신구 15개 수집', target:15, reward:8000 },
-  { id:'n_gear3',   cat:'normal', title:'[일반] 풀세트 마스터', desc:'장신구 30개 수집', target:30, reward:12000 },
-  { id:'n_gear4',   cat:'normal', title:'[일반] 신화 도감 완성', desc:'장신구 50개 수집', target:50, reward:15000 },
-  { id:'n_boss',    cat:'normal', title:'[일반] 보스 사냥꾼 I', desc:'커리어 보스 3단계 클리어', target:3, reward:7000 },
-  { id:'n_boss2',   cat:'normal', title:'[일반] 보스 사냥꾼 II', desc:'커리어 보스 6단계 클리어', target:6, reward:11000 },
-  { id:'n_boss3',   cat:'normal', title:'[일반] 갓모드 정복', desc:'커리어 보스 9단계 클리어', target:9, reward:16000 },
-  { id:'n_score',   cat:'normal', title:'[일반] 월간 스코어 I', desc:'누적 500점 득점', target:500, reward:6000 },
-  { id:'n_score2',  cat:'normal', title:'[일반] 월간 스코어 II', desc:'누적 1,200점 득점', target:1200, reward:9000 },
-  { id:'n_score3',  cat:'normal', title:'[일반] 월간 스코어 III', desc:'누적 2,500점 득점', target:2500, reward:13000 },
-  { id:'n_steal',   cat:'normal', title:'[일반] 월간 스틸 I', desc:'누적 스틸 80회', target:80, reward:6000 },
-  { id:'n_steal2',  cat:'normal', title:'[일반] 월간 스틸 II', desc:'누적 스틸 180회', target:180, reward:10000 },
-  { id:'n_pass',    cat:'normal', title:'[일반] 월간 어시스트', desc:'누적 패스 연계 120회', target:120, reward:12000 },
-  { id:'w_score',   cat:'weekly', title:'[주간] 득점왕 I', desc:'이번 주 250점 득점', target:250, reward:2500 },
-  { id:'w_score2',  cat:'weekly', title:'[주간] 득점왕 II', desc:'이번 주 550점 득점', target:550, reward:3200 },
-  { id:'w_score3',  cat:'weekly', title:'[주간] 득점왕 III', desc:'이번 주 950점 득점', target:950, reward:4000 },
-  { id:'w_steal',   cat:'weekly', title:'[주간] 스틸왕 I', desc:'이번 주 스틸 45회', target:45, reward:2200 },
-  { id:'w_steal2',  cat:'weekly', title:'[주간] 스틸왕 II', desc:'이번 주 스틸 95회', target:95, reward:2800 },
-  { id:'w_boss',    cat:'weekly', title:'[주간] 보스 러시 I', desc:'이번 주 보스전 8회', target:8, reward:2500 },
-  { id:'w_boss2',   cat:'weekly', title:'[주간] 보스 러시 II', desc:'이번 주 보스전 18회', target:18, reward:3300 },
-  { id:'w_boss3',   cat:'weekly', title:'[주간] 보스 러시 III', desc:'이번 주 보스전 30회', target:30, reward:4000 },
-  { id:'w_pass',    cat:'weekly', title:'[주간] 코트 지휘관 I', desc:'이번 주 패스 35회', target:35, reward:1800 },
-  { id:'w_pass2',   cat:'weekly', title:'[주간] 코트 지휘관 II', desc:'이번 주 패스 75회', target:75, reward:2400 },
-  { id:'w_gear',    cat:'weekly', title:'[주간] 장비 성장 I', desc:'장신구 10개 보유', target:10, reward:1900 },
-  { id:'w_gear2',   cat:'weekly', title:'[주간] 장비 성장 II', desc:'장신구 22개 보유', target:22, reward:2200 },
-  { id:'w_grind',   cat:'weekly', title:'[주간] 아레나 마라톤', desc:'이번 주 1,400점 득점', target:1400, reward:2200 },
+  // 일일 퀘스트 (13개 · 하루 ~9,500G / 한 달 ~285,000G)
+  { id:'d_score',   cat:'daily', title:'[일일] 코트 득점 I', desc:'오늘 누적 30점 득점', target:30, reward:650 },
+  { id:'d_score2',  cat:'daily', title:'[일일] 코트 득점 II', desc:'오늘 누적 70점 득점', target:70, reward:750 },
+  { id:'d_score3',  cat:'daily', title:'[일일] 코트 득점 III', desc:'오늘 누적 120점 득점', target:120, reward:900 },
+  { id:'d_steal',   cat:'daily', title:'[일일] 스틸 압박 I', desc:'오늘 스틸 성공 6회', target:6, reward:600 },
+  { id:'d_steal2',  cat:'daily', title:'[일일] 스틸 압박 II', desc:'오늘 스틸 성공 14회', target:14, reward:750 },
+  { id:'d_pass',    cat:'daily', title:'[일일] 2v2 패스 I', desc:'오늘 패스 연계 6회', target:6, reward:550 },
+  { id:'d_pass2',   cat:'daily', title:'[일일] 2v2 패스 II', desc:'오늘 패스 연계 14회', target:14, reward:700 },
+  { id:'d_boss',    cat:'daily', title:'[일일] 보스 출격 I', desc:'오늘 보스전 2회 진행', target:2, reward:750 },
+  { id:'d_boss2',   cat:'daily', title:'[일일] 보스 출격 II', desc:'오늘 보스전 4회 진행', target:4, reward:900 },
+  { id:'d_gear',    cat:'daily', title:'[일일] 장비 점검 I', desc:'장신구 누적 4개 보유', target:4, reward:600 },
+  { id:'d_gear2',   cat:'daily', title:'[일일] 장비 점검 II', desc:'장신구 누적 12개 보유', target:12, reward:750 },
+  { id:'d_grind',   cat:'daily', title:'[일일] 아레나 집중', desc:'오늘 누적 180점 득점', target:180, reward:850 },
+  { id:'d_lock',    cat:'daily', title:'[일일] 락다운 수비', desc:'오늘 스틸 성공 22회', target:22, reward:800 },
+  // 일반/월간 퀘스트 (13개 · 한 달 누적 ~610,000G)
+  { id:'n_gear',    cat:'normal', title:'[월간] 장신구 입문', desc:'장신구 10개 수집', target:10, reward:12000 },
+  { id:'n_gear2',   cat:'normal', title:'[월간] 장신구 컬렉터', desc:'장신구 25개 수집', target:25, reward:22000 },
+  { id:'n_gear3',   cat:'normal', title:'[월간] 풀세트 마스터', desc:'장신구 45개 수집', target:45, reward:38000 },
+  { id:'n_gear4',   cat:'normal', title:'[월간] 신화 도감 완성', desc:'장신구 75개 수집', target:75, reward:65000 },
+  { id:'n_boss',    cat:'normal', title:'[월간] 1장 정복 I', desc:'보스 3단계 클리어', target:3, reward:18000 },
+  { id:'n_boss2',   cat:'normal', title:'[월간] 2장 정복 II', desc:'보스 9단계 클리어', target:9, reward:42000 },
+  { id:'n_boss3',   cat:'normal', title:'[월간] 3장 레이드 정복', desc:'보스 17단계 클리어', target:17, reward:95000 },
+  { id:'n_score',   cat:'normal', title:'[월간] 누적 스코어 I', desc:'누적 600점 득점', target:600, reward:16000 },
+  { id:'n_score2',  cat:'normal', title:'[월간] 누적 스코어 II', desc:'누적 1,800점 득점', target:1800, reward:32000 },
+  { id:'n_score3',  cat:'normal', title:'[월간] 누적 스코어 III', desc:'누적 4,000점 득점', target:4000, reward:58000 },
+  { id:'n_steal',   cat:'normal', title:'[월간] 누적 스틸 I', desc:'누적 스틸 100회', target:100, reward:18000 },
+  { id:'n_steal2',  cat:'normal', title:'[월간] 누적 스틸 II', desc:'누적 스틸 260회', target:260, reward:36000 },
+  { id:'n_pass',    cat:'normal', title:'[월간] 누적 어시스트', desc:'누적 패스 연계 160회', target:160, reward:42000 },
+  // 주간 퀘스트 (13개 · 주간 ~68,000G / 한 달 ~272,000G)
+  { id:'w_score',   cat:'weekly', title:'[주간] 득점왕 I', desc:'이번 주 240점 득점', target:240, reward:4200 },
+  { id:'w_score2',  cat:'weekly', title:'[주간] 득점왕 II', desc:'이번 주 550점 득점', target:550, reward:5600 },
+  { id:'w_score3',  cat:'weekly', title:'[주간] 득점왕 III', desc:'이번 주 980점 득점', target:980, reward:7200 },
+  { id:'w_steal',   cat:'weekly', title:'[주간] 스틸왕 I', desc:'이번 주 스틸 40회', target:40, reward:3800 },
+  { id:'w_steal2',  cat:'weekly', title:'[주간] 스틸왕 II', desc:'이번 주 스틸 90회', target:90, reward:5200 },
+  { id:'w_boss',    cat:'weekly', title:'[주간] 보스 러시 I', desc:'이번 주 보스전 6회', target:6, reward:4800 },
+  { id:'w_boss2',   cat:'weekly', title:'[주간] 보스 러시 II', desc:'이번 주 보스전 14회', target:14, reward:6500 },
+  { id:'w_boss3',   cat:'weekly', title:'[주간] 보스 러시 III', desc:'이번 주 보스전 24회', target:24, reward:8400 },
+  { id:'w_pass',    cat:'weekly', title:'[주간] 코트 지휘관 I', desc:'이번 주 패스 30회', target:30, reward:3500 },
+  { id:'w_pass2',   cat:'weekly', title:'[주간] 코트 지휘관 II', desc:'이번 주 패스 65회', target:65, reward:4600 },
+  { id:'w_gear',    cat:'weekly', title:'[주간] 장비 성장 I', desc:'장신구 12개 보유', target:12, reward:4200 },
+  { id:'w_gear2',   cat:'weekly', title:'[주간] 장비 성장 II', desc:'장신구 28개 보유', target:28, reward:5000 },
+  { id:'w_grind',   cat:'weekly', title:'[주간] 아레나 마라톤', desc:'이번 주 1,400점 득점', target:1400, reward:5200 },
 ];
 
 const PROFILES_KEY = 'nba1p_profiles_v2_clean';
@@ -960,10 +1078,10 @@ function normalizeRpg(raw){
   };
 }
 
-const MINUTE_PAY_CAP_LV = 20;
+const MINUTE_PAY_CAP_LV = 50;
 function getMinutePayAmount(lv){
   const clampedLv = Math.max(1, Math.min(MINUTE_PAY_CAP_LV, Number(lv) || 1));
-  return 10 * Math.pow(2, clampedLv - 1);
+  return Math.round(25 * Math.pow(1.082, clampedLv - 1));
 }
 function showMinutePayToast(amount, lv){
   const toast = document.getElementById('minute-pay-toast');
@@ -999,7 +1117,7 @@ let exp = 0;
 
 function getExpRequiredForNext(lv){
   if(lv >= MAX_LEVEL) return 0;
-  return Math.round(120 + Math.pow(lv - 1, 1.58) * 145);
+  return Math.round(180 + Math.pow(lv - 1, 1.72) * 260);
 }
 function getExpProgressInfo(curExp){
   let e = Math.max(0, Number(curExp) || 0);
@@ -1109,7 +1227,7 @@ function saveProgress(){
   saveProfiles(db);
 }
 const MAX_STAT_LV = 100;
-function getStatCost(lv){ return 100 + (lv - 1) * 65; }
+function getStatCost(lv){ return Math.round(180 + Math.pow(Math.max(0, lv - 1), 1.62) * 145); }
 
 function calcSetEffect(){
   const tiers = ['shoes','band','jersey','hat'].map(s=>GEAR_ITEMS.find(g=>g.id===rpg.equipped[s])?.tier||0).filter(Boolean);
@@ -1454,27 +1572,30 @@ function renderRpgHub(){
   window.__bossModalChapter = window.__bossModalChapter || 1;
   const ch1Stages = CAREER_STAGES.filter(s => s.chapter === 1);
   const ch2Stages = CAREER_STAGES.filter(s => s.chapter === 2);
+  const ch3Stages = CAREER_STAGES.filter(s => s.chapter === 3);
   const ch1Cleared = ch1Stages.filter(s => rpg.clearedStages.includes(s.id)).length;
   const ch2Cleared = ch2Stages.filter(s => rpg.clearedStages.includes(s.id)).length;
+  const ch3Cleared = ch3Stages.filter(s => rpg.clearedStages.includes(s.id)).length;
   const progTag = document.getElementById('career-progress-tag');
-  if (progTag) progTag.textContent = `1장 ${ch1Cleared}/${ch1Stages.length} · 2장 ${ch2Cleared}/${ch2Stages.length}`;
+  if (progTag) progTag.textContent = `1장 ${ch1Cleared}/${ch1Stages.length} · 2장 ${ch2Cleared}/${ch2Stages.length} · 3장 ${ch3Cleared}/${ch3Stages.length}`;
 
   const renderStageCard = (st) => {
     const unlocked = st.id === 1 || rpg.clearedStages.includes(st.id - 1) || rpg.adminMode;
     const cleared = rpg.clearedStages.includes(st.id);
+    const label = st.chapter === 3 ? `[3장 RPG ${st.id - 14}]` : (st.chapter === 2 ? `[2장 괴물 ${st.id - 9}]` : `[1장 CH.${st.id}]`);
     return `<div class="rpg-card ${cleared?'cleared':''} ${!unlocked?'locked':''}">
       <div class="rpg-card-top">
-        <div class="rpg-card-title">${st.chapter===2?`[2장 괴물 ${st.id-9}]`:`[1장 CH.${st.id}]`} ${st.name}</div>
+        <div class="rpg-card-title">${label} ${st.name}</div>
         <span class="rpg-tag">${cleared?'CLEARED':(unlocked?st.diff.toUpperCase():'LOCKED')}</span>
       </div>
       <div class="rpg-card-desc">보스: <b>${st.boss}</b> · ${st.desc}</div>
-      <div class="rpg-card-meta">보상 최대 ${st.maxGold}G · EXP +${Math.round(st.maxGold * 1.4)} · 칭호 [${st.title}]</div>
+      <div class="rpg-card-meta">보상 최대 ${st.maxGold.toLocaleString()}G · EXP +${Math.round(st.maxGold * 1.4).toLocaleString()} · 칭호 [${st.title}]</div>
       <button class="btn ${cleared?'secondary':''}" style="padding:8px 12px;font-size:12px" ${!unlocked?'disabled':''} data-career="${st.id}">${unlocked?(cleared?'재도전':'보스전 출격'):'이전 단계 필요'}</button>
     </div>`;
   };
 
   function renderBossChapterModal(chapter){
-    const ch = chapter === 2 ? 2 : 1;
+    const ch = (chapter === 2 || chapter === 3) ? chapter : 1;
     window.__bossModalChapter = ch;
     const modal = document.getElementById('boss-chapter-modal');
     const titleEl = document.getElementById('boss-chapter-title');
@@ -1482,10 +1603,10 @@ function renderRpgHub(){
     const cntEl = document.getElementById('boss-chapter-count');
     const gridEl = document.getElementById('boss-chapter-grid');
     if(!modal || !gridEl) return;
-    const list = ch === 2 ? ch2Stages : ch1Stages;
-    const clrCnt = ch === 2 ? ch2Cleared : ch1Cleared;
-    if(titleEl) titleEl.textContent = ch === 2 ? '2장 보스창 · 신체 변화 괴물' : '1장 보스창 · 아레나 보스';
-    if(subEl) subEl.textContent = ch === 2 ? '보스 HP 3칸 · 내 실점 20점 패배 · 2장 슛 확률(3점 25 / 2점 25 / 레이업·덩크 50)' : '1장 9단계 보스 라인업';
+    const list = ch === 3 ? ch3Stages : (ch === 2 ? ch2Stages : ch1Stages);
+    const clrCnt = ch === 3 ? ch3Cleared : (ch === 2 ? ch2Cleared : ch1Cleared);
+    if(titleEl) titleEl.textContent = ch === 3 ? '3장 보스창 · RPG 레이드 보스' : (ch === 2 ? '2장 보스창 · 신체 변화 괴물' : '1장 보스창 · 아레나 보스');
+    if(subEl) subEl.textContent = ch === 3 ? '골대 20/40/60회 적중 시 클리어 · 내 목숨 5개' : (ch === 2 ? '보스 HP 3칸 · 내 실점 20점 패배 · 2장 슛 확률(3점 25 / 2점 25 / 레이업·덩크 50)' : '1장 9단계 보스 라인업');
     if(cntEl) cntEl.textContent = `${clrCnt} / ${list.length} 클리어`;
     gridEl.innerHTML = list.map(renderStageCard).join('');
     gridEl.querySelectorAll('button[data-career]').forEach(btn=>{
@@ -1506,9 +1627,11 @@ function renderRpgHub(){
 
   const btnCh1 = document.getElementById('btn-open-ch1-modal');
   const btnCh2 = document.getElementById('btn-open-ch2-modal');
+  const btnCh3 = document.getElementById('btn-open-ch3-modal');
   const btnCloseBoss = document.getElementById('btn-close-boss-chapter');
   if(btnCh1) btnCh1.onclick = () => renderBossChapterModal(1);
   if(btnCh2) btnCh2.onclick = () => renderBossChapterModal(2);
+  if(btnCh3) btnCh3.onclick = () => renderBossChapterModal(3);
   if(btnCloseBoss) btnCloseBoss.onclick = () => document.getElementById('boss-chapter-modal')?.classList.add('hidden');
   const openBossModalEl = document.getElementById('boss-chapter-modal');
   if(openBossModalEl && !openBossModalEl.classList.contains('hidden')) renderBossChapterModal(window.__bossModalChapter);
@@ -1518,7 +1641,7 @@ function renderRpgHub(){
   const filteredGear = activeFilter === 'all' ? GEAR_ITEMS : GEAR_ITEMS.filter(g=>g.slot===activeFilter);
   gearEl.innerHTML = `
     <div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">
-      ${['all','shoes','band','jersey','hat'].map(f=>`<button class="btn ${activeFilter===f?'active':'secondary'}" style="padding:5px 11px;font-size:11px" data-gfilter="${f}">${f==='all'?'전체(60)':SLOT_META[f].label+'(15)'}</button>`).join('')}
+      ${['all','shoes','band','jersey','hat'].map(f=>`<button class="btn ${activeFilter===f?'active':'secondary'}" style="padding:5px 11px;font-size:11px" data-gfilter="${f}">${f==='all' ? `전체(${GEAR_ITEMS.length})` : `${SLOT_META[f].label}(${GEAR_ITEMS.filter(g=>g.slot===f).length})`}</button>`).join('')}
     </div>` + filteredGear.map(item=>{
     const owned = rpg.ownedGear.includes(item.id);
     const equipped = rpg.equipped[item.slot] === item.id;
@@ -1643,9 +1766,9 @@ function renderRpgHub(){
 
   let claimableCount = 0;
   const groups = [
-    { key:'daily', label:'일일 퀘스트 (13개 · 매일 5,000G)' },
-    { key:'normal', label:'일반 퀘스트 (13개 · 한 달 130,000G)' },
-    { key:'weekly', label:'주간 퀘스트 (13개 · 주간 35,000G)' },
+    { key:'daily', label:'일일 퀘스트 (13개 · 매일 ~9.5kG)' },
+    { key:'normal', label:'월간 퀘스트 (13개 · 한 달 ~610kG)' },
+    { key:'weekly', label:'주간 퀘스트 (13개 · 주간 ~68kG)' },
   ];
   questEl.innerHTML = expBarHtml + `<div class="quest-columns">` + groups.map(grp=>{
     const items = QUEST_DEFS.filter(q=>q.cat===grp.key);
@@ -2557,7 +2680,7 @@ passRing.rotation.x=-Math.PI/2;passRing.position.set(0,0.03,0);passRing.visible=
 const ai2Body=makePlayer(0xef4444,0xef4444,'15',0xd89f74);ai2Body.position.set(-2.5,0,-5.5);ai2Body.visible=false;scene.add(ai2Body);
 
 const DIFF={
-  easy:{name:'쉬움',aiSpeed:3.2,gap:2.5,stealChance:0,stealRange:0,contest:0.35,react:0.8,aggro:0.55,acc:0.25,maxGold:150},
+  easy:{name:'쉬움',aiSpeed:3.2,gap:2.5,stealChance:0.25,stealRange:1.1,contest:0.35,react:0.8,aggro:0.55,acc:0.25,maxGold:150},
   normal:{name:'보통',aiSpeed:4.5,gap:1.35,stealChance:0.65,stealRange:1.7,contest:0.9,react:1.05,aggro:1.15,acc:0.47,maxGold:300},
   hard:{name:'어려움',aiSpeed:7.35,gap:1.05,stealChance:0.88,stealRange:2.25,contest:1.25,react:1.25,aggro:1.38,acc:0.78,maxGold:500},
 };
@@ -2716,7 +2839,7 @@ window.addEventListener('keydown',e=>{
     openRpgMenu();
   }
 });
-window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'&&charging){e.preventDefault();charging=false;if(practiceMode)possession='player';shoot('player');elPowerWrap.classList.remove('show')}});
+window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space'&&charging){e.preventDefault();charging=false;if(practiceMode||(activeCareerStage&&activeCareerStage.chapter===3))possession='player';shoot('player');elPowerWrap.classList.remove('show')}});
 document.body.addEventListener('click',()=>{if(!playing||freePointer)return;if(!pointerLocked)try{const p=renderer.domElement.requestPointerLock?.();if(p&&p.catch)p.catch(()=>{});}catch(e){}});
 document.addEventListener('pointerlockchange',()=>{
   pointerLocked = document.pointerLockElement === renderer.domElement;
@@ -2796,19 +2919,39 @@ function trySteal(by){
     return;
   }
   const cfg=DIFF[difficulty];
+  const gbSteal = getGearBonuses();
+  const runStatBonus = ((stats.run - 1) / 99) * 0.35;
+  const speedMul = Math.min(2.10, 1 + runStatBonus + (gbSteal.runMul || 0));
+  const speedFactor = Math.max(0, (speedMul - 1.0) / 1.10); // 1.0x -> 0, 2.1x -> 1.0
+
   if(by==='player'){
+    const isCh3Boss = Boolean(!practiceMode && activeCareerStage && activeCareerStage.chapter === 3);
+    if(isCh3Boss){
+      const dBoss = player.pos.distanceTo(new THREE.Vector3(ai.pos.x, player.pos.y, ai.pos.z));
+      const ch3Range = 3.2 + speedFactor * 2.4 + (gbSteal.setFx?.stealRangeAdd || 0);
+      if(dBoss > ch3Range){ showCallout('TOO FAR','#94a3b8'); return; }
+      player.swipe = 1;
+      const dmg = 1 + Math.floor(speedFactor * 2.2);
+      ch3Hp = Math.max(0, ch3Hp - dmg);
+      player.stealShield = Math.max(player.stealShield, 2.0);
+      matchStats.you.steals++; sfxSteal(); triggerStealFX(true);
+      showCallout(`BOSS STEAL! -${dmg} HP`,'#38bdf8');
+      spawnBlueSmokeAt(player.pos.x,0.4,player.pos.z,4);
+      if(ch3Hp <= 0 && typeof clearChapter3Boss === 'function') setTimeout(clearChapter3Boss, 350);
+      return;
+    }
     const targetAi = (is2v2 && possession==='ai2') ? ai2 : (possession==='ai' ? ai : null);
     if(!targetAi){showCallout('STEAL','#fb7185');return}
     if(targetAi.stealShield > 0){showCallout('SHIELDED!','#38bdf8');return}
-    const gbSteal = getGearBonuses();
     const setRangeAdd = gbSteal.setFx?.stealRangeAdd || 0;
     const setProcChance = gbSteal.setFx?.stealProcChance || 0;
-    const maxStealRange = 2.45 + setRangeAdd;
+    const maxStealRange = 2.45 + speedFactor * 1.95 + setRangeAdd;
     const d=player.pos.distanceTo(new THREE.Vector3(targetAi.pos.x,player.pos.y,targetAi.pos.z));
     if(d>maxStealRange){showCallout('TOO FAR','#94a3b8');return}
     player.swipe=1;
     let chance = d<1.15 ? 0.88 : (d<1.5 ? 0.78 : 0.62);
-    if(targetAi.moveStyle>0) chance*=0.42;
+    chance = Math.min(0.99, chance + speedFactor * 0.28);
+    if(targetAi.moveStyle>0) chance*=Math.min(0.95, 0.42 + speedFactor * 0.42);
     if(Math.random()<chance || (setProcChance > 0 && Math.random() < setProcChance)){
       giveBallTo('player', false, true);
       matchStats.you.steals++;sfxSteal(); triggerStealFX(true); showCallout('STEAL! · 보호됨 2.0s','#38bdf8'); spawnBlueSmokeAt(player.pos.x,0.4,player.pos.z,4);
@@ -2817,8 +2960,11 @@ function trySteal(by){
   }else{
     if(possession!=='player'||cfg.stealChance<=0||ai.stealCooldown>0||player.stealShield>0)return;
     const d=player.pos.distanceTo(new THREE.Vector3(ai.pos.x,player.pos.y,ai.pos.z));
-    if(d>cfg.stealRange)return;
-    const bsSt=getBossScale(); let chance=Math.min(0.96,cfg.stealChance*bsSt.stealChanceMul*(player.moveStyle===1?0.35:(player.moveStyle===2?0.25:1)));
+    const effRange = cfg.stealRange + speedFactor * 1.35;
+    if(d>effRange)return;
+    const bsSt=getBossScale();
+    let chance=Math.min(0.97,cfg.stealChance*bsSt.stealChanceMul*(player.moveStyle===1?0.35:(player.moveStyle===2?0.25:1)));
+    chance = Math.max(0.08, chance * (1 - speedFactor * 0.55));
     if(Math.random()<chance){
       giveBallTo('ai', false, true);
       matchStats.cpu.steals++;sfxSteal(); triggerStealFX(false); showCallout('CPU STEAL!','#f87171');
@@ -2830,7 +2976,7 @@ function trySteal(by){
   }
 }
 
-function clampCourt(p){const s=window.__courtScale||1;p.x=Math.max(CX0*s,Math.min(CX1*s,p.x));p.z=Math.max(CZ0+0.3,Math.min(CZ1*s,p.z))}
+function clampCourt(p){const s=window.__courtScale||1;p.x=Math.max(CX0*s+0.55,Math.min(CX1*s-0.55,p.x));p.z=Math.max(CZ0+0.75,Math.min(CZ1*s-0.55,p.z))}
 function startJump(h){if(player.jumping)return;player.jumping=true;player.jumpVel=Math.sqrt(2*18*h);sfxJump()}
 
 function shoot(who){
@@ -3305,7 +3451,8 @@ function separateEntities(dt){
 
         // 박치기(BUMP/CHARGE) 판정: 스프린트 중이거나 상대와 충돌 속도가 클 때
         const relSpeed = a.isPlayer ? Math.hypot(player.vel.x, player.vel.z) : (b.isPlayer ? Math.hypot(player.vel.x, player.vel.z) : 0);
-        const playerChargingBump = (a.isPlayer || b.isPlayer) && !practiceMode && !ballActive && !checking && readyTimer<=0 && (relSpeed > 4.2 || dist < 0.92);
+        const isCh3Boss = Boolean(!practiceMode && activeCareerStage && activeCareerStage.chapter === 3);
+        const playerChargingBump = !isCh3Boss && (a.isPlayer || b.isPlayer) && !practiceMode && !ballActive && !checking && readyTimer<=0 && (relSpeed > 4.2 || dist < 0.92);
         if(playerChargingBump && player.bumpCooldown <= 0 && (window.__bumpCd || 0) <= 0){
           player.bumpCooldown = 5.0; window.__bumpCd = 5.0;
           const targetObj = a.isPlayer ? b : a;
@@ -3403,7 +3550,7 @@ function animate(){
     const runStatBonus = ((stats.run - 1) / 99) * 0.35;
     const speedMul = Math.min(2.10, 1 + runStatBonus + gb.runMul);
     const spd=player.baseSpeed*speedMul*(sprint?player.sprintMul:1);
-    elDebugHud.textContent=`SPD: ${speedMul.toFixed(2)}x · PICK: 1.95m (MAG 2.85m) · SHIELD: ${player.stealShield.toFixed(1)}s`;
+    elDebugHud.textContent=`SPD: ${speedMul.toFixed(2)}x · STEAL+: +${Math.round(Math.max(0,(speedMul-1)/1.1)*100)}% · SHIELD: ${player.stealShield.toFixed(1)}s`;
     const fwd=new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),player.yaw);
     const rgt=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),player.yaw);
     const wish=new THREE.Vector3();
@@ -3422,7 +3569,7 @@ function animate(){
         const perp = new THREE.Vector3(-toH.z, 0, toH.x);
         const defTarget = (is2v2 && possession==='mate') ? mate.pos : ((is2v2 && possession==='ai2') ? ai2.pos : player.pos); const toH2=new THREE.Vector3(-defTarget.x,0,HOOP_Z-defTarget.z).normalize(); const tgt=new THREE.Vector3(defTarget.x+toH2.x*effGap + perp.x*sideSlide,0,defTarget.z+toH2.z*effGap + perp.z*sideSlide);
         const dT=tgt.clone().sub(ai.pos);if(dT.length()>0.1){ai.pos.addScaledVector(dT.normalize(),effSpd*dt*cfg.react);ai.idle=false}else ai.idle=true;
-        if(player.stealShield<=0 && player.pos.distanceTo(new THREE.Vector3(ai.pos.x,player.pos.y,ai.pos.z))<cfg.stealRange)trySteal('ai');
+        if(player.stealShield<=0 && ai.stealCooldown<=0 && player.pos.distanceTo(new THREE.Vector3(ai.pos.x,player.pos.y,ai.pos.z))<Math.max(cfg.stealRange, 1.55))trySteal('ai');
       }else if(possession==='ai'&&readyTimer<=0&&ai.stunTimer<=0){
         const toH=new THREE.Vector3(-ai.pos.x,0,HOOP_Z-ai.pos.z);const dH=toH.length();
         ai.decisionT-=dt;if(ai.decisionT<=0){ai.decisionT=0.5;triggerAiMove(ai,dH,player.pos.distanceTo(ai.pos))}
@@ -3757,6 +3904,18 @@ function animate(){
     }
   }else if(ballActive){
     const prevY=ball.position.y;ballTimer+=dt;ballVel.y-=9.8*dt;ball.position.addScaledVector(ballVel,dt);ball.rotation.x+=6*dt;
+    if(window.__ch3Active){
+      shotTrailSpawnAcc+=dt;
+      if(shotTrailSpawnAcc>=0.022){ shotTrailSpawnAcc=0; spawnShotTrailAt(ball.position, activeShotFx || getCurrentShotFxTier()); }
+      if(ball.position.y<=BALL_R+0.06){
+        ball.position.y=BALL_R+0.06;
+        ballVel.y=Math.abs(ballVel.y)*0.42;
+        ballVel.x*=0.45;
+        ballVel.z*=0.45;
+      }
+      bounceBallWalls();
+    }else{
+
     shotTrailSpawnAcc+=dt;
     if(shotTrailSpawnAcc>=0.022){ shotTrailSpawnAcc=0; spawnShotTrailAt(ball.position, activeShotFx || getCurrentShotFxTier()); }
     resolveRimAndBoardCollisions();
@@ -3808,15 +3967,17 @@ function animate(){
     bounceBallWalls();
     if(ballTimer>0.38){pickupLoose('player', dt);pickupLoose('ai', dt)}
     if(ballTimer>6.5){ballActive=false;if(practiceMode)giveBallTo('player');else possession='loose';updatePossessUI()}
+    }
   }
   if(charging){
+    if(window.__ch3Active) elPowerWrap.classList.add('show');
     const gbC=getGearBonuses();
     const powerSpd = 1.48 * (1 + gbC.sweetAdd * 0.45);
     power += powerDir * powerSpd * dt;
     if(power >= 1){ power = 1; powerDir = -1; powerBounces++; }
     else if(power <= 0){ power = 0; powerDir = 1; powerBounces++; }
     elPower.style.width = (power*100) + '%';
-    if(powerBounces >= 2){ charging = false; power = 0; elPower.style.width = '0%'; elPowerWrap.classList.remove('show'); showCallout('SHOT CANCEL', '#94a3b8'); }
+    /* SHOT CANCEL removed */
   }
   if(netShake>0){netShake=Math.max(0,netShake-dt*2.4);net.rotation.z=Math.sin(performance.now()*0.045)*netShake*0.14;net.rotation.x=Math.cos(performance.now()*0.038)*netShake*0.1}
   for(let i=fxParticles.length-1;i>=0;i--){
@@ -3868,18 +4029,22 @@ animate();
 
 // === Patch: 30렙 파츠 1,000만G / 2장 보스 5만~15만G / 파츠 클릭 리스트 모달 / 스탯 호버 툴팁 ===
 (function applyUserBalanceAndUiPatch(){
-  const CH2_BOSS_GOLD = { 10: 50000, 11: 75000, 12: 100000, 13: 125000, 14: 150000 };
+  const BOSS_GOLD_CURVE = {
+    1: 220, 2: 420, 3: 700, 4: 1100, 5: 1650, 6: 2400, 7: 3400, 8: 4800, 9: 6800,
+    10: 11000, 11: 15500, 12: 21000, 13: 28000, 14: 38000,
+    15: 68000, 16: 105000, 17: 160000
+  };
   if (Array.isArray(CAREER_STAGES)) {
     for (const st of CAREER_STAGES) {
-      if (st.chapter === 2 && CH2_BOSS_GOLD[st.id]) st.maxGold = CH2_BOSS_GOLD[st.id];
+      if (BOSS_GOLD_CURVE[st.id]) st.maxGold = BOSS_GOLD_CURVE[st.id];
     }
   }
 
-  const PRICE_T30 = 10000000;
+  const PRICE_T30 = 2600000;
   if (Array.isArray(GEAR_TIERS)) {
     for (const t of GEAR_TIERS) {
       const ratio = (t.tier - 1) / 29;
-      t.price = t.tier === 30 ? PRICE_T30 : Math.max(150, Math.round(PRICE_T30 * Math.pow(ratio, 2.35)));
+      t.price = t.tier === 30 ? PRICE_T30 : Math.max(180, Math.round(PRICE_T30 * Math.pow(ratio, 2.65)));
     }
   }
   if (Array.isArray(GEAR_ITEMS)) {
@@ -4106,6 +4271,727 @@ animate();
     });
     badge.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   }
+})();
+</script>
+
+
+<script>
+// === Chapter 3 RPG Boss Raid Engine (No Check, Gauge-Based Head Shot, Instant Ball + 2-Bounce Return, Boss Mechanics Preserved) ===
+(function installChapter3BossRaid(){
+  const CH3_CONFIG = {
+    15: { maxHp: 20, lives: 5, attackInterval: 1.55, aoECount: 2, aoERadius: 2.35, orbCount: 3, theme: 0xef4444, eye: 0xfacc15 },
+    16: { maxHp: 40, lives: 5, attackInterval: 1.25, aoECount: 3, aoERadius: 2.65, orbCount: 5, theme: 0xf97316, eye: 0xfef08a },
+    17: { maxHp: 60, lives: 5, attackInterval: 0.95, aoECount: 4, aoERadius: 2.95, orbCount: 8, theme: 0xa855f7, eye: 0x38bdf8 },
+  };
+
+  let ch3Active = false;
+  let ch3StageId = 0;
+  let ch3Hp = 0, ch3MaxHp = 20, ch3Lives = 5;
+  let ch3AttackTimer = 0, ch3HitCooldown = 0, ch3PatternTick = 0;
+  let ch3LastPhaseKey = '';
+  let ch3Auras = [];
+  let ch3Orbs = [];
+  let ch3MonsterGroup = null;
+  let ch3IntroTimer = 0;
+  let ch3CombatStarted = false;
+
+  // 공 생성 -> 지면 1회 튕김 -> 2번째 튕김 시 내 손으로 귀환 상태
+  let ch3BallMode = 'idle'; // 'idle' | 'shot' | 'bouncing' | 'returning'
+  let ch3GroundBounces = 0;
+  let ch3ShotIsGoal = false;
+  let ch3ShotPts = 2;
+  let ch3ShotSwish = false;
+  let ch3ReturnTimer = 0;
+  let ch3PendingClearTimer = null;
+
+  const hudEl = document.getElementById('ch3-hud');
+  const titleEl = document.getElementById('ch3-boss-title');
+  const phaseEl = document.getElementById('ch3-phase-badge');
+  const hpFillEl = document.getElementById('ch3-hp-fill');
+  const hpTextEl = document.getElementById('ch3-hp-text');
+  const heartsEl = document.getElementById('ch3-hearts');
+  const warnVigEl = document.getElementById('ch3-warn-vignette');
+
+  const courtHoopParts = [pole, pad, armM, boardFrame, board, sq, rim, net].filter(Boolean);
+  function setCourtHoopVisible(vis){
+    for(const m of courtHoopParts) m.visible = vis;
+  }
+
+  function setMatchScoreHudVisible(vis){
+    const topbar = document.getElementById('match-topbar');
+    const stamWrap = document.getElementById('stamina-wrap');
+    if(topbar) topbar.style.display = vis ? 'flex' : 'none';
+    if(elPossess) elPossess.style.display = vis ? 'block' : 'none';
+    if(elRounds) elRounds.style.display = vis ? 'flex' : 'none';
+    if(elPowerWrap) elPowerWrap.style.opacity = '';
+    if(stamWrap) stamWrap.style.display = vis ? 'block' : 'none';
+    const ch2Hud = document.getElementById('ch2-hud');
+    if(ch2Hud && !vis) ch2Hud.style.display = 'none';
+  }
+
+  function hideHumanParts(body){
+    if(!body) return;
+    body.traverse(obj => {
+      if(obj.isMesh || obj.isLineSegments){
+        if(obj.userData.__origVis === undefined) obj.userData.__origVis = obj.visible;
+        obj.visible = false;
+      }
+    });
+  }
+
+  function restoreHumanParts(body){
+    if(!body) return;
+    body.traverse(obj => {
+      if((obj.isMesh || obj.isLineSegments) && obj.userData.__origVis !== undefined){
+        obj.visible = obj.userData.__origVis;
+        delete obj.userData.__origVis;
+      }
+    });
+  }
+
+  function buildPureMonster(stageId){
+    removeMonsterVisual();
+    if(!defBody) return;
+    hideHumanParts(defBody);
+    defBody.scale.set(1, 1, 1);
+
+    const cfg = CH3_CONFIG[stageId] || CH3_CONFIG[15];
+    const grp = new THREE.Group();
+    grp.position.set(0, 0, 0);
+
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: cfg.theme, emissive: cfg.theme, emissiveIntensity: 0.35,
+      roughness: 0.32, metalness: 0.45
+    });
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a, roughness: 0.6, metalness: 0.5
+    });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: cfg.eye });
+
+    const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), bodyMat);
+    torso.position.set(0, 1.85, 0);
+    torso.scale.set(1.25, 1.05, 1.05);
+    grp.add(torso);
+
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), eyeMat);
+    core.position.set(0, 2.35, 0.95);
+    grp.add(core);
+
+    const horns = new THREE.Group();
+    for(let i = 0; i < 6; i++){
+      const ang = (i / 6) * Math.PI * 2;
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.05, 6), darkMat);
+      spike.position.set(Math.cos(ang) * 1.15, 2.55 + (i % 2) * 0.35, Math.sin(ang) * 1.15);
+      spike.rotation.z = -Math.cos(ang) * 0.65;
+      spike.rotation.x = Math.sin(ang) * 0.65;
+      horns.add(spike);
+    }
+    grp.add(horns);
+
+    const orbit = new THREE.Group();
+    orbit.position.set(0, 1.9, 0);
+    const orbCount = stageId === 17 ? 6 : (stageId === 16 ? 4 : 3);
+    for(let i = 0; i < orbCount; i++){
+      const ang = (i / orbCount) * Math.PI * 2;
+      const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 0), bodyMat);
+      rock.position.set(Math.cos(ang) * 1.85, Math.sin(ang * 2) * 0.35, Math.sin(ang) * 1.85);
+      orbit.add(rock);
+    }
+    grp.add(orbit);
+
+    if(stageId === 16){
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.08, 10, 32), eyeMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 2.1;
+      grp.add(ring);
+    }else if(stageId === 17){
+      for(const s of [-1, 1]){
+        const wing = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.1, 4), eyeMat);
+        wing.position.set(s * 1.65, 2.4, -0.35);
+        wing.rotation.z = -s * 0.85;
+        grp.add(wing);
+      }
+    }
+
+    grp.userData = { torso, core, horns, orbit };
+    defBody.add(grp);
+    ch3MonsterGroup = grp;
+  }
+
+  function removeMonsterVisual(){
+    if(ch3MonsterGroup && defBody) defBody.remove(ch3MonsterGroup);
+    ch3MonsterGroup = null;
+    restoreHumanParts(defBody);
+  }
+
+  function clearCh3Effects(){
+    for(const a of ch3Auras){
+      scene.remove(a.group);
+      a.group.traverse(obj => { obj.geometry?.dispose?.(); obj.material?.dispose?.(); });
+    }
+    ch3Auras = [];
+    for(const o of ch3Orbs){
+      scene.remove(o.mesh);
+      o.mesh.geometry?.dispose?.();
+      o.mesh.material?.dispose?.();
+    }
+    ch3Orbs = [];
+    if(warnVigEl) warnVigEl.style.opacity = '0';
+  }
+
+  function getCh3Phase(stageId, hp, maxHp){
+    const ratio = hp / Math.max(1, maxHp);
+    if(stageId === 15){
+      if(hp <= Math.ceil(maxHp * 0.5)) return { key:'rage', label:'분노모드', speedMul:1.4, color:0xef4444 };
+      return { key:'normal', label:'일반', speedMul:1.0, color:0xf97316 };
+    }
+    if(stageId === 16){
+      if(ratio <= 0.25) return { key:'fury', label:'격노모드', speedMul:1.65, color:0xdc2626 };
+      if(ratio <= 0.50) return { key:'rage', label:'분노모드', speedMul:1.35, color:0xf97316 };
+      return { key:'normal', label:'일반', speedMul:1.0, color:0xfb923c };
+    }
+    if(ratio <= 0.15) return { key:'fusion', label:'퓨전모드', speedMul:2.0, color:0xec4899 };
+    if(ratio <= 0.35) return { key:'ssj', label:'초사이언모드', speedMul:1.65, color:0xfacc15 };
+    if(ratio <= 0.60) return { key:'saiyan', label:'사이언모드', speedMul:1.35, color:0x38bdf8 };
+    return { key:'normal', label:'일반', speedMul:1.0, color:0xa855f7 };
+  }
+
+  function updateCh3Hud(){
+    if(!hudEl) return;
+    if(!ch3Active){ hudEl.style.display = 'none'; return; }
+    hudEl.style.display = 'flex';
+    const st = activeCareerStage;
+    const phase = getCh3Phase(ch3StageId, ch3Hp, ch3MaxHp);
+    if(titleEl) titleEl.textContent = `MONSTER · ${st ? st.boss : '보스'}`;
+    if(phaseEl){
+      phaseEl.textContent = ch3IntroTimer > 0 ? '준비자세' : (!ch3CombatStarted ? '골 대기' : phase.label);
+      phaseEl.className = phase.key === 'normal' ? '' : phase.key;
+    }
+    const pct = Math.max(0, Math.min(100, (ch3Hp / Math.max(1, ch3MaxHp)) * 100));
+    if(hpFillEl) hpFillEl.style.width = pct + '%';
+    if(hpTextEl) hpTextEl.textContent = `HP ${Math.max(0, ch3Hp)} / ${ch3MaxHp}`;
+    if(heartsEl){
+      heartsEl.innerHTML = Array.from({length:5}, (_,i)=>
+        `<span class="ch3-heart ${i < ch3Lives ? '' : 'lost'}">♥</span>`
+      ).join('');
+    }
+  }
+
+  function clampPlayerInsideMap(){
+    const s = window.__courtScale || 1;
+    const minX = CX0 * s + 0.65, maxX = CX1 * s - 0.65;
+    const minZ = CZ0 + 0.85, maxZ = CZ1 * s - 0.65;
+    if(player.pos.x < minX){ player.pos.x = minX; player.vel.x = Math.max(0, player.vel.x); }
+    if(player.pos.x > maxX){ player.pos.x = maxX; player.vel.x = Math.min(0, player.vel.x); }
+    if(player.pos.z < minZ){ player.pos.z = minZ; player.vel.z = Math.max(0, player.vel.z); }
+    if(player.pos.z > maxZ){ player.pos.z = maxZ; player.vel.z = Math.min(0, player.vel.z); }
+  }
+
+  function spawnBossRedAoE(radius, delaySec, anchoredToPlayer=false){
+    const s = window.__courtScale || 1;
+    const group = new THREE.Group();
+    const x = anchoredToPlayer
+      ? Math.max(CX0 * s + 1.2, Math.min(CX1 * s - 1.2, player.pos.x))
+      : (Math.random() - 0.5) * (CX1 - CX0) * 0.7;
+    const z = anchoredToPlayer
+      ? Math.max(CZ0 + 1.4, Math.min(CZ1 * s - 1.2, player.pos.z))
+      : (HOOP_Z + 2.0 + Math.random() * 10.5);
+    group.position.set(x, 0.04, z);
+
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(radius, 32),
+      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    group.add(disc);
+
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(radius * 0.92, radius, 32),
+      new THREE.MeshBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    group.add(ring);
+
+    const fill = new THREE.Mesh(
+      new THREE.CircleGeometry(radius * 0.95, 32),
+      new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+    );
+    fill.rotation.x = -Math.PI / 2;
+    fill.position.y = 0.01;
+    group.add(fill);
+
+    scene.add(group);
+    ch3Auras.push({ group, fill, x, z, radius, timer: 0, duration: delaySec, detonated: false });
+  }
+
+  function spawnBossSkillBarrage(count, phaseColor){
+    const origin = new THREE.Vector3(ai.pos.x, 2.0, ai.pos.z);
+    for(let i=0;i<count;i++){
+      const angle = (i / count) * Math.PI * 2 + ch3PatternTick * 0.6;
+      const spd = 6.2 + (ch3StageId - 15) * 1.1;
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 10, 10),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xef4444 : phaseColor })
+      );
+      mesh.position.copy(origin);
+      scene.add(mesh);
+      ch3Orbs.push({ mesh, vx: Math.cos(angle) * spd, vy: 0, vz: Math.sin(angle) * spd, life: 3.2 });
+    }
+  }
+
+  function damagePlayerLife(reason){
+    if(!ch3Active || !ch3CombatStarted || ch3HitCooldown > 0 || !playing) return;
+    ch3HitCooldown = 0.95;
+    ch3Lives = Math.max(0, ch3Lives - 1);
+    screenShake = Math.max(screenShake, 0.7);
+    sfxBuzzer();
+    updateCh3Hud();
+    showCallout(`${reason} (남은 목숨 ${ch3Lives}/5)`, '#ef4444');
+    if(ch3Lives <= 0){
+      if(ch3PendingClearTimer){ clearTimeout(ch3PendingClearTimer); ch3PendingClearTimer = null; }
+      playing = false; ch3Active = false; ch3BallMode = 'idle';
+      clearCh3Effects(); removeMonsterVisual();
+      setCourtHoopVisible(true); setMatchScoreHudVisible(true); updateCh3Hud();
+      activeCareerStage = null;
+      document.getElementById('hub-title').innerHTML = 'BOSS <span style="color:#ef4444">DEFEAT</span>';
+      document.getElementById('hub-sub').innerHTML = `5번 피격으로 패배했습니다.`;
+      elOverlay.classList.remove('hidden');
+      try{ document.exitPointerLock?.(); }catch(e){}
+      document.body.style.cursor = 'default';
+    }
+  }
+
+  function clearChapter3Boss(){
+    if(ch3PendingClearTimer){ clearTimeout(ch3PendingClearTimer); ch3PendingClearTimer = null; }
+    playing = false; ch3Active = false; ch3BallMode = 'idle';
+    clearCh3Effects(); removeMonsterVisual();
+    setCourtHoopVisible(true); setMatchScoreHudVisible(true); updateCh3Hud();
+    const st = activeCareerStage; activeCareerStage = null;
+    const gb = typeof getGearBonuses === 'function' ? getGearBonuses() : { goldMul: 0 };
+    if(st && !rpg.clearedStages.includes(st.id)) rpg.clearedStages.push(st.id);
+    if(st) rpg.activeTitle = st.title;
+    const earned = st ? Math.round(st.maxGold * (1 + (gb.goldMul || 0) * 0.4)) : 100000;
+    gold += earned;
+    if(typeof gainExp === 'function') gainExp(Math.round(earned * 0.5), '3장 레이드');
+    saveProgress(); refreshStatUI(); renderRpgHub(); sfxScore();
+    document.getElementById('hub-title').innerHTML = 'BOSS <span style="color:#facc15">CLEARED!</span>';
+    document.getElementById('hub-sub').innerHTML = `${st ? st.boss : '보스'} 격파!<br><span style="color:#facc15;font-weight:900">클리어 보상: +${earned.toLocaleString()} GOLD</span>`;
+    elOverlay.classList.remove('hidden');
+    try{ document.exitPointerLock?.(); }catch(e){}
+    document.body.style.cursor = 'default';
+  }
+
+  function resetCh3BallInstant(){
+    ch3BallMode = 'idle';
+    ch3GroundBounces = 0;
+    ch3ShotIsGoal = false;
+    ch3ReturnTimer = 0;
+    ballActive = false;
+    passActive = false;
+    checking = false;
+    readyTimer = 0;
+    ballVel.set(0, 0, 0);
+    giveBallTo('player', false, true);
+  }
+
+  function syncCh3Session(){
+    const shouldBeActive = Boolean(playing && !practiceMode && activeCareerStage && activeCareerStage.chapter === 3);
+    if(shouldBeActive && (!ch3Active || ch3StageId !== activeCareerStage.id)){
+      if(ch3PendingClearTimer){ clearTimeout(ch3PendingClearTimer); ch3PendingClearTimer = null; }
+      const cfg = CH3_CONFIG[activeCareerStage.id] || CH3_CONFIG[15];
+      ch3Active = true; window.__ch3Active = true;
+      ch3StageId = activeCareerStage.id;
+      ch3MaxHp = cfg.maxHp;
+      ch3Hp = cfg.maxHp;
+      ch3Lives = cfg.lives;
+      ch3AttackTimer = 0.6;
+      ch3HitCooldown = 0;
+      ch3PatternTick = 0;
+      ch3LastPhaseKey = 'normal';
+      ch3IntroTimer = 5.0;
+      ch3CombatStarted = false;
+      readyTimer = 0;
+      if(elReadyCd){ elReadyCd.textContent = ''; elReadyCd.classList.remove('show'); }
+      clearCh3Effects();
+      setCourtHoopVisible(false);
+      setMatchScoreHudVisible(false);
+      buildPureMonster(ch3StageId);
+      ai.pos.set(0, 0, -2.5);
+      defBody.position.set(0, 0, -2.5);
+      player.pos.set(0, 1.65, 4.2);
+      resetCh3BallInstant();
+      updateCh3Hud();
+      showCallout('3장 보스전 · 몬스터를 공격하세요!', '#facc15');
+    }else if(!shouldBeActive && ch3Active){
+      if(ch3PendingClearTimer){ clearTimeout(ch3PendingClearTimer); ch3PendingClearTimer = null; }
+      ch3Active = false; window.__ch3Active = false;
+      ch3BallMode = 'idle';
+      clearCh3Effects();
+      removeMonsterVisual();
+      const prepBannerEl = document.getElementById('ch3-prep-banner');
+      if(prepBannerEl) prepBannerEl.style.display = 'none';
+      setCourtHoopVisible(true);
+      setMatchScoreHudVisible(true);
+      updateCh3Hud();
+    }
+  }
+
+  const origDoCheckBall = doCheckBall;
+  doCheckBall = function(scorer){
+    if(ch3Active){
+      checking = false;
+      readyTimer = 0;
+      resetCh3BallInstant();
+      return;
+    }
+    return origDoCheckBall(scorer);
+  };
+
+  const rawShoot = shoot;
+  shoot = function(who){
+    if(!ch3Active || who !== 'player'){ return rawShoot(who); }
+    if(ch3IntroTimer > 0) return;
+    if(checking || readyTimer > 0) return;
+    if(ch3BallMode !== 'idle' && ballTimer < 0.35) return;
+
+    initAudio();
+    lastShooter = 'player';
+    matchStats.you.shots++;
+    const st = getShotType(player.pos);
+    if(st.name === 'THREE') matchStats.you.threes++;
+
+    const sw = getSweetRange();
+    const swCenter = (sw.min + sw.max) * 0.5;
+    const swHalf = Math.max(0.03, (sw.max - sw.min) * 0.5);
+    const inSweet = power >= sw.min && power <= sw.max;
+    const absErr = Math.abs(power - swCenter);
+    const outsideDist = inSweet ? 0 : Math.max(0, absErr - swHalf);
+    const gb = typeof getGearBonuses === 'function' ? getGearBonuses() : { sweetAdd: 0 };
+    const accRatio = (stats.acc - 1) / 49;
+
+    // 일반 슛 매커니즘: 초록 게이지(스위트 스팟)에 가까울수록 확률 상승, 멀어지면 실패 확률 급증
+    let makeProb = 0.94;
+    if (inSweet) {
+      const centerBonus = 1 - Math.min(1, absErr / swHalf);
+      makeProb = Math.min(0.99, 0.88 + centerBonus * 0.10 + accRatio * 0.04);
+    } else {
+      const falloff = Math.min(1, outsideDist / 0.38);
+      const baseNear = st.name === 'THREE' ? 0.36 : 0.52;
+      const statLift = accRatio * 0.16 + Math.min(0.14, (gb.sweetAdd || 0) * 0.65);
+      makeProb = Math.max(0.04, Math.min(0.62, (baseNear + statLift) * (1 - falloff * 0.88)));
+    }
+
+    ch3ShotIsGoal = Math.random() < makeProb;
+    ch3ShotPts = st.pts;
+    ch3ShotSwish = inSweet && absErr <= swHalf * 0.45;
+
+    possession = 'loose';
+    pickupLockOwner = 'player';
+    pickupLockTimer = 0.1;
+    shootCooldown = 0.12;
+    updatePossessUI();
+
+    const startPos = new THREE.Vector3(player.pos.x, player.pos.y - 0.12 + player.jumpY, player.pos.z);
+    ball.position.copy(startPos);
+    ballActive = true;
+    ballTimer = 0;
+    scoredThisShot = false;
+    ch3BallMode = 'shot';
+    ch3GroundBounces = 0;
+    ch3ReturnTimer = 0;
+
+    activeShotFx = typeof getCurrentShotFxTier === 'function' ? getCurrentShotFxTier() : SHOT_FX_TIERS[0];
+    if(typeof spawnShotReleaseFX === 'function') spawnShotReleaseFX(startPos, activeShotFx);
+
+    // 3장 보스전: 너무 앞으로 직선 때리지 않고 더 높은 포물선(하이 아크)으로 보스 머리/상단 목표
+    const missSpread = ch3ShotIsGoal ? (inSweet ? 0.08 : 0.28) : (0.95 + Math.min(1.6, outsideDist * 3.8));
+    const missSide = (Math.random() < 0.5 ? -1 : 1) * missSpread;
+    const headTarget = new THREE.Vector3(
+      ai.pos.x + (ch3ShotIsGoal ? (Math.random() - 0.5) * 0.22 : missSide),
+      ch3ShotIsGoal ? 2.85 : (2.15 + (Math.random() - 0.5) * 0.9),
+      ai.pos.z + (ch3ShotIsGoal ? 0.15 : (Math.random() - 0.5) * 1.4)
+    );
+    const dist = Math.hypot(headTarget.x - startPos.x, headTarget.z - startPos.z);
+    const arcLift = Math.max(2.35, Math.min(4.6, 1.9 + dist * 0.26));
+    const g = 9.8;
+    const peakY = Math.max(startPos.y, headTarget.y) + arcLift;
+    const vy = Math.sqrt(2 * g * Math.max(0.8, peakY - startPos.y));
+    const tUp = vy / g;
+    const tDown = Math.sqrt(2 * Math.max(0.4, peakY - headTarget.y) / g);
+    const totalT = Math.max(0.48, Math.min(1.15, tUp + tDown));
+    ballVel.set(
+      (headTarget.x - startPos.x) / totalT,
+      (headTarget.y - startPos.y) / totalT + 0.5 * g * totalT,
+      (headTarget.z - startPos.z) / totalT
+    );
+
+    power = 0;
+    elPower.style.width = '0%';
+    tone(280, 'sine', 0.06, 0.12, 520);
+  };
+
+  const origEndRound = endRound;
+  endRound = function(){
+    if(ch3Active){
+      if(ch3Hp <= 0) clearChapter3Boss();
+      else playing = true;
+      return;
+    }
+    return origEndRound();
+  };
+
+  setInterval(() => {
+    syncCh3Session();
+    if(!playing) return;
+    clampPlayerInsideMap();
+    if(!ch3Active) return;
+
+    const dt = 0.05;
+    ch3HitCooldown = Math.max(0, ch3HitCooldown - dt);
+    const cfg = CH3_CONFIG[ch3StageId] || CH3_CONFIG[15];
+    const phase = getCh3Phase(ch3StageId, ch3Hp, ch3MaxHp);
+
+    const moveAmp = phase.key === 'fusion' ? 3.2 : (phase.key === 'rage' || phase.key === 'fury' ? 2.4 : 1.5);
+    const bossX = Math.sin(performance.now() * 0.0011 * phase.speedMul) * moveAmp;
+    ai.pos.set(bossX, 0, -2.5);
+    defBody.position.set(bossX, 0, -2.5);
+
+    if(ch3MonsterGroup){
+      const now = performance.now() * 0.004;
+      const readyScale = ch3IntroTimer > 0 ? (1.06 + Math.sin(now * 2.2) * 0.08) : 1.0;
+      ch3MonsterGroup.scale.set(readyScale, readyScale, readyScale);
+      ch3MonsterGroup.userData.orbit.rotation.y += dt * (ch3IntroTimer > 0 ? 0.9 : 2.4 * phase.speedMul);
+      ch3MonsterGroup.userData.core.rotation.y += dt * 2.8;
+      ch3MonsterGroup.userData.torso.position.y = 1.85 + Math.sin(now * 1.8) * 0.12;
+    }
+
+    const prepBannerEl = document.getElementById('ch3-prep-banner');
+    if(ch3IntroTimer > 0){
+      ch3IntroTimer = Math.max(0, ch3IntroTimer - dt);
+      if(prepBannerEl){
+        prepBannerEl.style.display = 'block';
+        prepBannerEl.textContent = `준비중 · ${Math.ceil(ch3IntroTimer)}`;
+      }
+      if(elReadyCd){ elReadyCd.textContent = ''; elReadyCd.classList.remove('show'); }
+      const progress = 1 - (ch3IntroTimer / 5.0);
+      const angle = -0.65 + progress * 1.3;
+      const radius = 8.8;
+      camera.position.set(ai.pos.x + Math.sin(angle) * radius, 3.4, ai.pos.z + Math.cos(angle) * radius);
+      camera.lookAt(ai.pos.x, 1.9, ai.pos.z);
+      if(ch3MonsterGroup){
+        const emote = Math.sin(progress * Math.PI * 4);
+        ch3MonsterGroup.position.y = Math.abs(emote) * 0.28 - 0.12;
+        ch3MonsterGroup.rotation.y = Math.sin(progress * Math.PI * 2) * 0.45;
+        ch3MonsterGroup.userData.torso.scale.set(1.25 + emote * 0.14, 1.05 - emote * 0.12, 1.05 + emote * 0.1);
+        ch3MonsterGroup.userData.orbit.rotation.y += dt * 4.2;
+      }
+      if(ch3IntroTimer === 0){
+      if(prepBannerEl) prepBannerEl.style.display = 'none';
+        if(ch3MonsterGroup){
+          ch3MonsterGroup.position.y = 0;
+          ch3MonsterGroup.rotation.y = 0;
+          ch3MonsterGroup.userData.torso.scale.set(1.25, 1.05, 1.05);
+        }
+        updateCh3Hud();
+        showCallout('준비 완료! 쏘세요!', '#38bdf8');
+      }
+      return;
+    }
+
+    if(ch3BallMode === 'shot'){
+      const headWorld = new THREE.Vector3(ai.pos.x, 2.75, ai.pos.z + 0.15);
+      const horizBoss = Math.hypot(ball.position.x - ai.pos.x, ball.position.z - ai.pos.z);
+      const reachedApexOrTarget = (ballTimer > 0.36 && ballVel.y < 0 && (ball.position.distanceTo(headWorld) < 2.1 || horizBoss < 1.55)) || ballTimer > 1.15;
+      if(reachedApexOrTarget){
+        if(ch3ShotIsGoal){
+          scoredThisShot = true;
+          ch3Hp = Math.max(0, ch3Hp - 1);
+          scoreYou += ch3ShotPts; roundScoreYou += ch3ShotPts; shotsMadeYou++;
+          matchStats.you.pts += ch3ShotPts; matchStats.you.made++;
+          if(elYou) elYou.textContent = scoreYou;
+          if(!ch3CombatStarted){
+            ch3CombatStarted = true;
+            ch3AttackTimer = 0.25;
+            showCallout(ch3ShotSwish ? 'GREEN HIT! 보스 공격 시작!' : '공격 성공! 보스 공격 시작!', '#4ade80');
+          }else{
+            showCallout(ch3ShotSwish ? 'GREEN HIT!' : '공격 성공', '#4ade80');
+          }
+          spawnScoreFX();
+          sfxScore();
+          updateCh3Hud();
+          ch3BallMode = 'bouncing';
+          ch3GroundBounces = 0;
+          ballVel.set((player.pos.x - ball.position.x) * 0.55, -5.8, (player.pos.z - ball.position.z) * 0.55);
+          if(ch3Hp <= 0){
+            if(!ch3PendingClearTimer){
+              ch3PendingClearTimer = setTimeout(() => {
+                ch3PendingClearTimer = null;
+                if(ch3Active && ch3Hp <= 0) clearChapter3Boss();
+              }, 420);
+            }
+            return;
+          }
+        }else{
+          ch3BallMode = 'bouncing';
+          ch3GroundBounces = 0;
+          ballVel.set((player.pos.x - ball.position.x) * 0.45, -5.6, (player.pos.z - ball.position.z) * 0.45);
+          sfxBounce();
+          showCallout('MISS · 초록 게이지 근처로!', '#f87171');
+        }
+      }
+    }else if(ch3BallMode === 'bouncing'){
+      if(ball.position.y <= BALL_R + 0.06){
+        ch3GroundBounces++;
+        sfxBounce();
+        ball.position.y = BALL_R + 0.07;
+        ch3BallMode = 'returning';
+        ch3ReturnTimer = 0;
+        ballActive = false;
+      }
+      if(ballTimer > 1.8){
+        ch3BallMode = 'returning';
+        ch3ReturnTimer = 0;
+        ballActive = false;
+      }
+    }else if(ch3BallMode === 'returning'){
+      ch3ReturnTimer += dt;
+      const handTarget = new THREE.Vector3(player.pos.x, player.pos.y - 0.35 + player.jumpY, player.pos.z - 0.35);
+      ball.position.lerp(handTarget, Math.min(1, dt * 22));
+      if(ball.position.distanceTo(handTarget) < 0.6 || ch3ReturnTimer > 0.25){
+        resetCh3BallInstant();
+        sfxDribble();
+      }
+    }else{
+      if(possession !== 'player' && ch3BallMode === 'idle') possession = 'player';
+    }
+
+    if(!ch3CombatStarted) return;
+
+    if(phase.key !== ch3LastPhaseKey){
+      ch3LastPhaseKey = phase.key;
+      updateCh3Hud();
+      showCallout(`보스 ${phase.label}!`, '#facc15');
+      spawnSkillRing(ai.pos, phase.color);
+    }
+
+    ch3AttackTimer -= dt * phase.speedMul;
+    if(ch3AttackTimer <= 0){
+      ch3AttackTimer = cfg.attackInterval;
+      ch3PatternTick++;
+      spawnBossRedAoE(cfg.aoERadius, 1.25, true);
+      for(let i = 1; i < cfg.aoECount; i++){
+        spawnBossRedAoE(cfg.aoERadius * 0.88, 1.45, false);
+      }
+      spawnBossSkillBarrage(cfg.orbCount, phase.color);
+    }
+
+    let playerInDanger = false;
+    for(let i = ch3Auras.length - 1; i >= 0; i--){
+      const a = ch3Auras[i];
+      a.timer += dt;
+      const p = Math.min(1, a.timer / a.duration);
+      a.fill.scale.setScalar(0.15 + p * 0.85);
+      const dPlayer = Math.hypot(player.pos.x - a.x, player.pos.z - a.z);
+      if(dPlayer <= a.radius) playerInDanger = true;
+
+      if(p >= 1 && !a.detonated){
+        a.detonated = true;
+        spawnSkillRing(new THREE.Vector3(a.x, 0.08, a.z), 0xef4444);
+        if(dPlayer <= a.radius) damagePlayerLife('스킬 장판 피격!');
+        scene.remove(a.group);
+        a.group.traverse(obj => { obj.geometry?.dispose?.(); obj.material?.dispose?.(); });
+        ch3Auras.splice(i, 1);
+      }
+    }
+
+    for(let i = ch3Orbs.length - 1; i >= 0; i--){
+      const o = ch3Orbs[i];
+      o.life -= dt;
+      o.mesh.position.x += o.vx * dt;
+      o.mesh.position.z += o.vz * dt;
+      const dHit = Math.hypot(player.pos.x - o.mesh.position.x, player.pos.z - o.mesh.position.z);
+      if(dHit < 0.72 && Math.abs(player.pos.y - o.mesh.position.y) < 1.35){
+        damagePlayerLife('보스 탄막 피격!');
+        scene.remove(o.mesh);
+        o.mesh.geometry?.dispose?.();
+        o.mesh.material?.dispose?.();
+        ch3Orbs.splice(i, 1);
+        continue;
+      }
+      if(o.life <= 0){
+        scene.remove(o.mesh);
+        o.mesh.geometry?.dispose?.();
+        o.mesh.material?.dispose?.();
+        ch3Orbs.splice(i, 1);
+      }
+    }
+
+    if(warnVigEl) warnVigEl.style.opacity = playerInDanger ? '0.92' : '0';
+  }, 50);
+})();
+</script>
+
+
+
+
+
+<style>
+#damage-alert-banner{
+  position:fixed;left:50%;top:28%;transform:translate(-50%,-50%);
+  padding:10px 24px;border-radius:14px;
+  background:rgba(153,27,27,0.92);border:2px solid #fca5a5;
+  color:#fff;font-size:20px;font-weight:900;letter-spacing:.6px;
+  box-shadow:0 0 28px rgba(239,68,68,.85);
+  z-index:45;display:none;pointer-events:none;text-align:center;
+}
+#boss-mode-alert-banner{
+  position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);
+  padding:12px 26px;border-radius:14px;
+  background:rgba(124,45,18,0.95);border:2px solid #fde047;
+  color:#fef08a;font-size:20px;font-weight:900;letter-spacing:.6px;
+  box-shadow:0 0 34px rgba(250,204,21,.85);
+  z-index:46;display:none;pointer-events:none;text-align:center;
+}
+</style>
+<div id="damage-alert-banner">피가 달았습니다</div>
+<div id="boss-mode-alert-banner">위험감지 (보스가 모드 발동 했습니다)</div>
+
+
+
+<script>
+// === Boss Authority Patch: 상대(3장 보스)는 순수 보스, 공 소유권은 항상 플레이어 ===
+(function enforcePlayerBallAuthorityInBoss(){
+  const origGiveBallTo = typeof giveBallTo === 'function' ? giveBallTo : null;
+  if (origGiveBallTo) {
+    window.giveBallTo = function(who, fromPass=false, grantShield=false){
+      if (activeCareerStage && activeCareerStage.chapter === 3 && !practiceMode) {
+        return origGiveBallTo('player', fromPass, true);
+      }
+      return origGiveBallTo(who, fromPass, grantShield);
+    };
+  }
+  const origTrySteal = typeof trySteal === 'function' ? trySteal : null;
+  if (origTrySteal) {
+    window.trySteal = function(by){
+      if (activeCareerStage && activeCareerStage.chapter === 3 && !practiceMode && by !== 'player') {
+        return;
+      }
+      return origTrySteal(by);
+    };
+  }
+  setInterval(() => {
+    if (playing && !practiceMode && activeCareerStage && activeCareerStage.chapter === 3) {
+      if (possession !== 'player' && !ballActive && !passActive) {
+        possession = 'player';
+        if (typeof updatePossessUI === 'function') updatePossessUI();
+      }
+      if (typeof ai !== 'undefined') {
+        ai.shotCooldown = Math.max(ai.shotCooldown || 0, 99);
+        ai.stealCooldown = Math.max(ai.stealCooldown || 0, 99);
+        ai.dribblePhase = 0;
+      }
+    }
+  }, 60);
 })();
 </script>
 
